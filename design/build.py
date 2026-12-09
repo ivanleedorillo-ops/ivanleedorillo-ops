@@ -23,6 +23,7 @@ import html
 import io
 import os
 import random
+import re
 import shutil
 import subprocess
 import tempfile
@@ -47,11 +48,19 @@ HERO = {
     "status": "OPEN TO INTERNSHIPS",
     "place": "PHILIPPINES  ·  UTC+08",
     "name": "Ivan Lee Dorillo",
-    "motto": "AI-assisted dev. Test-verified code.",
-    "role": "FULL-STACK WEB DEVELOPER  —  LARAVEL · PHP · MYSQL",
+    "motto": "AI-assisted dev.",
     "foot_left": "BSIT  ·  YEAR 03",
     "foot_right": "SELECTED WORK  ↓",
 }
+
+# Logo row under the motto: groups of (Simple Icons slug in design/icons/, color).
+# Colors are each brand's own, brightened where the original is too dark on black.
+TOOLBELT = [
+    [("php", "#8892BF"), ("laravel", "#FF2D20"), ("mysql", "#5B9BD5"), ("javascript", "#F7DF1E"),
+     ("html5", "#E34F26"), ("css", "#A274E8"), ("alpinedotjs", "#8BC0D0"), ("python", "#5A9FD4")],
+    [("git", "#F03C2E"), ("github", "#F0F3F6"), ("visualstudiocode", "#23A9F2"), ("vite", "#9499FF")],
+    [("googlegemini", "url(#gemini)"), ("openai", "#F0F3F6"), ("claude", "#D97757")],
+]
 
 CARDS = [
     {
@@ -401,6 +410,33 @@ def cat_defs() -> str:
   <filter id="catGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>"""
 
 
+def build_toolbelt(left: float, top: float, size: float = 30, step: float = 46, group_gap: float = 22) -> tuple[str, list[str]]:
+    """The logo row. A soft glow travels along it once per LOOP, lifting each logo in turn."""
+    icons, names, x, index = [], [], left, 0
+    total = sum(len(group) for group in TOOLBELT)
+    for g, group in enumerate(TOOLBELT):
+        if g:
+            icons.append(f'<rect x="{x - step + size + (group_gap + step - size) / 2 - 0.5:.1f}" y="{top + 3}" width="1" height="{size - 6}" fill="#FFF" opacity=".16"/>')
+        for slug, color in group:
+            svg = (DESIGN / "icons" / f"{slug}.svg").read_text(encoding="utf-8")
+            d = re.search(r'<path d="([^"]+)"', svg).group(1)
+            names.append(html.unescape(re.search(r"<title>(.*?)</title>", svg).group(1)))
+            peak = 0.6 + index * (8.4 / max(total - 1, 1))
+            glow = [(0, "0"), (peak - 0.45, "0"), (peak, ".9"), (peak + 0.6, "0"), (LOOP, "0")]
+            lift = [(0, "0 0"), (peak - 0.45, "0 0"), (peak, "0 -5"), (peak + 0.6, "0 0"), (LOOP, "0 0")]
+            scale = size / 24
+            icons.append(
+                f'<g transform="translate({x:.1f} {top})"><g>{animate("translate", lift)}'
+                f'<g opacity="0">{animate("opacity", glow, transform=False)}'
+                f'<path d="{d}" transform="scale({scale})" fill="{color}" filter="url(#iconGlow)"/></g>'
+                f'<path d="{d}" transform="scale({scale})" fill="{color}"/></g></g>'
+            )
+            x += step
+            index += 1
+        x += group_gap
+    return "\n  ".join(icons), names
+
+
 def build_hero() -> str:
     width, height, horizon = 1280, 560, 432
     cat_x = 1060
@@ -431,17 +467,21 @@ def build_hero() -> str:
 
     name = sans.path(HERO["name"], 74, 262, 120, tracking=-0.045)
     motto = serif.path(HERO["motto"], 80, 340, motto_size, tracking=-0.005)
-    role = mono.path(HERO["role"], 80, 394, 17, tracking=0.14)
+    toolbelt, tool_names = build_toolbelt(80, 371, size=34, step=52)
     status = mono.path(HERO["status"], 104, 86, 16, tracking=0.14)
     place = mono.path(HERO["place"], 1200, 86, 16, tracking=0.14, anchor="end")
     foot_left = mono.path(HERO["foot_left"], 80, 510, 15, tracking=0.16)
     foot_right = mono.path(HERO["foot_right"], 1200, 510, 15, tracking=0.16, anchor="end")
 
-    label = f'{HERO["name"]}. {HERO["motto"]} {HERO["role"].title()}. {HERO["status"].capitalize()}.'
+    label = f'{HERO["name"]}. {HERO["motto"]} Uses {", ".join(tool_names)}. {HERO["status"].capitalize()}.'
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="{html.escape(label)}">
 <title>{html.escape(label)}</title>
 <style>{MOTION_CSS}</style>
 <defs>{horizon_defs(width, peak=cat_x / width)}{cat_defs()}
+  <linearGradient id="gemini" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#4796E3"/><stop offset=".55" stop-color="#9177C7"/><stop offset="1" stop-color="#CA6673"/>
+  </linearGradient>
+  <filter id="iconGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter>
   <clipPath id="frame"><rect width="{width}" height="{height}" rx="22"/></clipPath>
   <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9BDC6"/>
@@ -471,7 +511,7 @@ def build_hero() -> str:
   <path d="{place}" fill="#6B7078"/>
   <path d="{name}" fill="url(#ink)"/>
   <path d="{motto}" fill="url(#warm)"/>
-  <path d="{role}" fill="#7A7F88"/>
+  {toolbelt}
   <path d="{foot_left}" fill="#5C6169"/>
   <path d="{foot_right}" fill="#5C6169"/>
   <rect width="{width}" height="{height}" filter="url(#grain)" opacity=".045"/>
