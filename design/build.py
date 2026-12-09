@@ -47,7 +47,7 @@ HERO = {
     "status": "OPEN TO INTERNSHIPS",
     "place": "PHILIPPINES  ·  UTC+08",
     "name": "Ivan Lee Dorillo",
-    "motto": "My prime hasn’t started yet.",
+    "motto": "AI-assisted dev. Test-verified code.",
     "role": "FULL-STACK WEB DEVELOPER  —  LARAVEL · PHP · MYSQL",
     "foot_left": "BSIT  ·  YEAR 03",
     "foot_right": "SELECTED WORK  ↓",
@@ -162,6 +162,8 @@ MOTION_CSS = """
 @keyframes sweep { 0% { transform: translateX(0) } 100% { transform: translateX(1540px) } }
 @keyframes pulse { 0%, 100% { opacity: 1 } 50% { opacity: .2 } }
 @keyframes twinkle { 0%, 100% { opacity: .15 } 50% { opacity: .7 } }
+@keyframes floaty { 0% { transform: translateY(10px); opacity: 0 } 35% { opacity: .75 } 100% { transform: translateY(-22px); opacity: 0 } }
+.floaty { animation: floaty 5s ease-out infinite; opacity: 0 }
 .breathe { animation: breathe 7s ease-in-out infinite }
 .sweep { animation: sweep 6.5s cubic-bezier(.55, 0, .45, 1) infinite }
 .pulse { animation: pulse 2.2s ease-in-out infinite }
@@ -217,19 +219,127 @@ def horizon_layer(width: int, y: float, glow: bool = True, cx: float | None = No
     return "\n  ".join(parts)
 
 
+SPARKLE = "M0 -1C.11 -.22 .22 -.11 1 0C.22 .11 .11 .22 0 1C-.11 .22 -.22 .11 -1 0C-.22 -.11 -.11 -.22 0 -1Z"
+
+
+def sparkle(x: float, y: float, size: float, fill: str, extra: str = "") -> str:
+    return f'<path d="{SPARKLE}" transform="translate({x} {y}) scale({size})" fill="{fill}"{extra}/>'
+
+
+def build_cat(x: float, y: float, mono: Face) -> str:
+    """A black chibi cat peeking over a laptop that sits on the horizon at (x, y).
+
+    Drawn in local coordinates: (0, 0) is the middle of the laptop's bottom
+    edge and negative y is up. Every outline gets a thin amber rim light,
+    made by drawing each shape in amber a little wider underneath the black.
+    """
+    ink, rim = "#0B0C0F", "#FFB27A"
+    ears = ["-92,-222 -70,-318 -20,-262", "92,-222 70,-318 20,-262"]
+    cheeks = ["-94,-196 -116,-166 -84,-150", "94,-196 116,-166 84,-150"]
+
+    def silhouette(color: str, grow: float) -> str:
+        shapes = [f'<ellipse cx="0" cy="-192" rx="{100 + grow}" ry="{80 + grow}" fill="{color}"/>']
+        for points in ears + cheeks:
+            shapes.append(
+                f'<polygon points="{points}" fill="{color}" stroke="{color}" '
+                f'stroke-width="{10 + grow * 2}" stroke-linejoin="round"/>'
+            )
+        return "".join(shapes)
+
+    def eye(ex: float) -> str:
+        return (
+            f'<ellipse cx="{ex}" cy="-206" rx="32" ry="34" fill="#FFC75A" opacity=".14" filter="url(#catGlow)"/>'
+            f'<g transform="translate({ex} -206)"><g>'
+            '<animateTransform attributeName="transform" type="scale" dur="5.5s" repeatCount="indefinite" '
+            'values="1 1;1 1;1 .08;1 1;1 1" keyTimes="0;.9;.935;.97;1"/>'
+            '<ellipse rx="22" ry="25" fill="url(#catEye)"/>'
+            f'<ellipse cx="-6" cy="3" rx="13" ry="17" fill="{ink}"/>'
+            '<circle cx="-12" cy="-8" r="6.5" fill="#FFF"/>'
+            '<circle cx="5" cy="11" r="2.6" fill="#FFF" opacity=".85"/>'
+            "</g></g>"
+        )
+
+    whiskers = "".join(
+        f'<line x1="{s * 60}" y1="{y1}" x2="{s * 132}" y2="{y2}"/>'
+        for s in (-1, 1)
+        for y1, y2 in ((-180, -192), (-172, -171), (-164, -150))
+    )
+    paws = [(-46, -140), (46, -140)]
+    code_bits = [("</>", -150, -300, 0.0), ("{ }", 158, -282, 2.2)]
+    floating = "".join(
+        f'<path class="floaty" style="animation-delay:{delay}s" d="{mono.path(text, bx, by, 19, anchor="middle")}" fill="#9BDCFF"/>'
+        for text, bx, by, delay in code_bits
+    ) + sparkle(170, -210, 9, "#FFC75A", ' class="floaty" style="animation-delay:3.6s"')
+
+    tail = "M100 -18C166 -28 182 -96 152 -132C138 -150 114 -144 120 -124"
+    return f"""
+  <g transform="translate({x} {y})">
+    <g>
+      <animateTransform attributeName="transform" type="rotate" dur="4.2s" repeatCount="indefinite"
+        values="-7 100 -18;9 100 -18;-7 100 -18" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/>
+      <path d="{tail}" fill="none" stroke="{rim}" stroke-opacity=".75" stroke-width="23" stroke-linecap="round"/>
+      <path d="{tail}" fill="none" stroke="{ink}" stroke-width="19" stroke-linecap="round"/>
+    </g>
+    <g opacity=".8">{silhouette(rim, 2.2)}</g>
+    {silhouette(ink, 0)}
+    <polygon points="-82,-238 -70,-296 -42,-262" fill="#F49AB0" opacity=".42" stroke="#F49AB0" stroke-width="5" stroke-linejoin="round"/>
+    <polygon points="82,-238 70,-296 42,-262" fill="#F49AB0" opacity=".42" stroke="#F49AB0" stroke-width="5" stroke-linejoin="round"/>
+    <ellipse cx="0" cy="-140" rx="120" ry="78" fill="url(#screenLight)" clip-path="url(#catHead)"/>
+    {eye(-40)}{eye(40)}
+    <ellipse cx="-68" cy="-170" rx="14" ry="7" fill="#FF7A9A" opacity=".32"/>
+    <ellipse cx="68" cy="-170" rx="14" ry="7" fill="#FF7A9A" opacity=".32"/>
+    <path d="M-8 -177H8L0 -168Z" fill="#F49AB0" stroke="#F49AB0" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M-12 -161Q-6 -154 0 -161Q6 -154 12 -161" fill="none" stroke="#D5D8DE" stroke-opacity=".75" stroke-width="2.4" stroke-linecap="round"/>
+    <g stroke="#E8EAEE" stroke-opacity=".38" stroke-width="1.6" stroke-linecap="round">{whiskers}</g>
+    <rect x="-124" y="-140" width="248" height="140" rx="15" fill="url(#lid)"/>
+    <rect x="-123.5" y="-139.5" width="247" height="139" rx="14.5" fill="none" stroke="#FFFFFF" stroke-opacity=".13"/>
+    <rect x="-104" y="-139.5" width="208" height="1.2" fill="#FFFFFF" opacity=".28"/>
+    <rect x="-140" y="-9" width="280" height="10" rx="4" fill="url(#base)"/>
+    <rect x="-140" y="-9" width="280" height="1.2" rx=".6" fill="#FFFFFF" opacity=".3"/>
+    <rect x="-22" y="-9" width="44" height="4" rx="2" fill="#0B0C0F" opacity=".6"/>
+    <circle class="breathe" cx="0" cy="-70" r="34" fill="#FFC75A" opacity=".13" filter="url(#catGlow)"/>
+    {sparkle(0, -70, 19, "#FFD27A")}
+    {"".join(f'<ellipse cx="{px}" cy="{py}" rx="26.2" ry="17.2" fill="{rim}" opacity=".8"/><ellipse cx="{px}" cy="{py}" rx="24" ry="15" fill="{ink}"/>' for px, py in paws)}
+    <g stroke="#2C2F37" stroke-width="2.2" stroke-linecap="round">{"".join(f'<line x1="{px + dx}" y1="-136" x2="{px + dx}" y2="-130"/>' for px, _ in paws for dx in (-8, 8))}</g>
+    {floating}
+  </g>"""
+
+
+def cat_defs() -> str:
+    return """
+  <radialGradient id="catEye" cx=".45" cy=".4" r=".6">
+    <stop offset="0" stop-color="#FFF4C4"/><stop offset=".55" stop-color="#FFC75A"/><stop offset="1" stop-color="#F08C24"/>
+  </radialGradient>
+  <radialGradient id="screenLight" cx=".5" cy=".85" r=".6">
+    <stop offset="0" stop-color="#8FD8FF" stop-opacity=".32"/><stop offset="1" stop-color="#8FD8FF" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="lid" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1E2026"/><stop offset="1" stop-color="#0D0E12"/>
+  </linearGradient>
+  <linearGradient id="base" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3A3D46"/><stop offset="1" stop-color="#16171C"/>
+  </linearGradient>
+  <clipPath id="catHead"><ellipse cx="0" cy="-192" rx="100" ry="80"/></clipPath>
+  <filter id="catGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>"""
+
+
 def build_hero() -> str:
     width, height, horizon = 1280, 560, 432
-    sun_x, sun_r = 1010, 330
-    sun_y = horizon + 250  # only the top 80 px of the disc rises above the horizon
+    cat_x = 1060
     sans = Face("Geist[wght].ttf", 600)
     serif = Face("InstrumentSerif-Italic.ttf")
     mono = Face("GeistMono[wght].ttf", 450)
+    motto_size = 62
+    while serif.width(HERO["motto"], motto_size, -0.005) > cat_x - 124 - 80 - 36:  # stay clear of the laptop
+        motto_size -= 1
 
     rng = random.Random(7)
     stars = []
     for i in range(46):
         sx, sy = rng.uniform(40, width - 40), rng.uniform(30, horizon - 40)
         if 60 < sx < 1060 and 150 < sy < 410:  # keep the type area clean
+            continue
+        if 860 < sx < 1250 and 100 < sy < horizon:  # and the cat
             continue
         r = rng.uniform(0.5, 1.3)
         cls = ' class="twinkle"' if i % 4 == 0 else ""
@@ -242,7 +352,7 @@ def build_hero() -> str:
     )
 
     name = sans.path(HERO["name"], 74, 262, 120, tracking=-0.045)
-    motto = serif.path(HERO["motto"], 80, 340, 62, tracking=-0.005)
+    motto = serif.path(HERO["motto"], 80, 340, motto_size, tracking=-0.005)
     role = mono.path(HERO["role"], 80, 394, 17, tracking=0.14)
     status = mono.path(HERO["status"], 104, 86, 16, tracking=0.14)
     place = mono.path(HERO["place"], 1200, 86, 16, tracking=0.14, anchor="end")
@@ -253,7 +363,7 @@ def build_hero() -> str:
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="{html.escape(label)}">
 <title>{html.escape(label)}</title>
 <style>{MOTION_CSS}</style>
-<defs>{horizon_defs(width, peak=(sun_x - 40) / width)}
+<defs>{horizon_defs(width, peak=cat_x / width)}{cat_defs()}
   <clipPath id="frame"><rect width="{width}" height="{height}" rx="22"/></clipPath>
   <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9BDC6"/>
@@ -268,29 +378,12 @@ def build_hero() -> str:
     <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/>
     <feColorMatrix type="saturate" values="0"/>
   </filter>
-  <clipPath id="sky"><rect width="{width}" height="{horizon}"/></clipPath>
-  <radialGradient id="corona" gradientUnits="userSpaceOnUse" cx="{sun_x}" cy="{sun_y}" r="{sun_r + 90}">
-    <stop offset="{sun_r / (sun_r + 90) - 0.02:.3f}" stop-color="#FF7A45" stop-opacity="0"/>
-    <stop offset="{sun_r / (sun_r + 90):.3f}" stop-color="#FF8A4C" stop-opacity=".42"/>
-    <stop offset="{(sun_r + 26) / (sun_r + 90):.3f}" stop-color="#FF5A2E" stop-opacity=".12"/>
-    <stop offset="1" stop-color="#FF5A2E" stop-opacity="0"/>
-  </radialGradient>
-  <radialGradient id="disc" gradientUnits="userSpaceOnUse" cx="{sun_x}" cy="{sun_y - sun_r}" r="{sun_r * 1.1:.0f}">
-    <stop offset="0" stop-color="#1A1412"/><stop offset="1" stop-color="#08090B"/>
-  </radialGradient>
-  <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="{sun_x}" y1="{sun_y - sun_r}" x2="{sun_x}" y2="{horizon}">
-    <stop offset="0" stop-color="#FFE7B8"/><stop offset="1" stop-color="#FF6A3D" stop-opacity=".35"/>
-  </linearGradient>
 </defs>
 <g clip-path="url(#frame)">
   <rect width="{width}" height="{height}" fill="#07080A"/>
   {"".join(stars)}
-  <g clip-path="url(#sky)">
-    <circle class="breathe" cx="{sun_x}" cy="{sun_y}" r="{sun_r + 90}" fill="url(#corona)"/>
-    <circle cx="{sun_x}" cy="{sun_y}" r="{sun_r}" fill="url(#disc)"/>
-    <circle cx="{sun_x}" cy="{sun_y}" r="{sun_r}" fill="none" stroke="url(#rim)" stroke-width="1.6"/>
-  </g>
-  {horizon_layer(width, horizon, cx=sun_x - 40)}
+  {horizon_layer(width, horizon, cx=cat_x)}
+  {build_cat(cat_x, horizon, mono)}
   <rect x="0" y="{horizon + 1}" width="{width}" height="{height - horizon}" fill="#060607" opacity=".7"/>
   <rect x="0" y="{horizon + 1}" width="{width}" height="{height - horizon}" fill="url(#ground)"/>
   {ticks}

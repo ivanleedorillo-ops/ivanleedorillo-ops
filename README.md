@@ -1,5 +1,5 @@
 <a href="https://ivanleedorillo-ops.github.io/Dorillo-Portfolio/">
-  <img src="./assets/profile/hero.svg" width="100%" alt="Ivan Lee Dorillo. My prime hasn’t started yet. Full-stack web developer: Laravel, PHP, MySQL. Open to internships." />
+  <img src="./assets/profile/hero.svg" width="100%" alt="Ivan Lee Dorillo. AI-assisted dev. Test-verified code. Full-stack web developer: Laravel, PHP, MySQL. Open to internships. A cute black cat peeks over a laptop." />
 </a>
 
 <p align="center">
