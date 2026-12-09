@@ -1,9 +1,9 @@
-<a href="https://dorillo-portfolio.xo.je/">
+<a href="https://ivanleedorillo-ops.github.io/Dorillo-Portfolio/">
   <img src="./assets/profile/hero.svg" width="100%" alt="Ivan Lee Dorillo. My prime hasn’t started yet. Full-stack web developer: Laravel, PHP, MySQL. Open to internships." />
 </a>
 
 <p align="center">
-  <a href="https://dorillo-portfolio.xo.je/"><kbd>&nbsp;portfolio&nbsp;↗&nbsp;</kbd></a>&nbsp;
+  <a href="https://ivanleedorillo-ops.github.io/Dorillo-Portfolio/"><kbd>&nbsp;portfolio&nbsp;↗&nbsp;</kbd></a>&nbsp;
   <a href="https://www.linkedin.com/in/ivan-lee-dorillo-0585aa426/"><kbd>&nbsp;linkedin&nbsp;↗&nbsp;</kbd></a>&nbsp;
   <a href="mailto:ivanleedorillo@gmail.com"><kbd>&nbsp;email&nbsp;↗&nbsp;</kbd></a>
 </p>
