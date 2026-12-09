@@ -4,8 +4,8 @@
 @keyframes sweep { 0% { transform: translateX(0) } 100% { transform: translateX(1540px) } }
 @keyframes pulse { 0%, 100% { opacity: 1 } 50% { opacity: .2 } }
 @keyframes twinkle { 0%, 100% { opacity: .15 } 50% { opacity: .7 } }
-@keyframes floaty { 0% { transform: translateY(10px); opacity: 0 } 35% { opacity: .75 } 100% { transform: translateY(-22px); opacity: 0 } }
-.floaty { animation: floaty 5s ease-out infinite; opacity: 0 }
+@keyframes emit { 0% { transform: translateY(10px); opacity: 0 } 4% { opacity: .85 } 24% { transform: translateY(-28px); opacity: 0 } 100% { transform: translateY(-28px); opacity: 0 } }
+.emit { animation: emit 10s ease-out infinite; opacity: 0 }
 .breathe { animation: breathe 7s ease-in-out infinite }
 .sweep { animation: sweep 6.5s cubic-bezier(.55, 0, .45, 1) infinite }
 .pulse { animation: pulse 2.2s ease-in-out infinite }

@@ -162,8 +162,8 @@ MOTION_CSS = """
 @keyframes sweep { 0% { transform: translateX(0) } 100% { transform: translateX(1540px) } }
 @keyframes pulse { 0%, 100% { opacity: 1 } 50% { opacity: .2 } }
 @keyframes twinkle { 0%, 100% { opacity: .15 } 50% { opacity: .7 } }
-@keyframes floaty { 0% { transform: translateY(10px); opacity: 0 } 35% { opacity: .75 } 100% { transform: translateY(-22px); opacity: 0 } }
-.floaty { animation: floaty 5s ease-out infinite; opacity: 0 }
+@keyframes emit { 0% { transform: translateY(10px); opacity: 0 } 4% { opacity: .85 } 24% { transform: translateY(-28px); opacity: 0 } 100% { transform: translateY(-28px); opacity: 0 } }
+.emit { animation: emit 10s ease-out infinite; opacity: 0 }
 .breathe { animation: breathe 7s ease-in-out infinite }
 .sweep { animation: sweep 6.5s cubic-bezier(.55, 0, .45, 1) infinite }
 .pulse { animation: pulse 2.2s ease-in-out infinite }
@@ -226,12 +226,28 @@ def sparkle(x: float, y: float, size: float, fill: str, extra: str = "") -> str:
     return f'<path d="{SPARKLE}" transform="translate({x} {y}) scale({size})" fill="{fill}"{extra}/>'
 
 
-def build_cat(x: float, y: float, mono: Face) -> str:
-    """A black chibi cat peeking over a laptop that sits on the horizon at (x, y).
+LOOP = 10  # seconds; every cat animation repeats on this shared timeline
+EASE = ".42 0 .58 1"
 
-    Drawn in local coordinates: (0, 0) is the middle of the laptop's bottom
-    edge and negative y is up. Every outline gets a thin amber rim light,
-    made by drawing each shape in amber a little wider underneath the black.
+
+def animate(kind: str, frames: list[tuple[float, str]], ease: bool = True, transform: bool = True) -> str:
+    """One SMIL animation on the shared LOOP timeline. frames: (seconds, value), from 0 to LOOP."""
+    assert frames[0][0] == 0 and frames[-1][0] == LOOP, frames
+    times = ";".join(f"{t / LOOP:.4f}" for t, _ in frames)
+    values = ";".join(v for _, v in frames)
+    mode = f'calcMode="spline" keySplines="{";".join([EASE] * (len(frames) - 1))}"' if ease else 'calcMode="linear"'
+    target = f'attributeName="transform" type="{kind}"' if transform else f'attributeName="{kind}"'
+    return f'<animate{"Transform" if transform else ""} {target} dur="{LOOP}s" repeatCount="indefinite" keyTimes="{times}" values="{values}" {mode}/>'
+
+
+def build_cat(x: float, y: float, mono: Face) -> str:
+    """A black chibi cat in sunglasses, peeking over a laptop on the horizon at (x, y).
+
+    Local coordinates: (0, 0) is the middle of the laptop's bottom edge, negative
+    y is up. One 10-second loop: vibe (head bob), peek over the shades (tilt,
+    blink, wink), type (paws tap, code floats up), tests pass, tilt, repeat.
+    Outlines get an amber rim light by drawing each shape slightly wider in
+    amber underneath the black.
     """
     ink, rim = "#0B0C0F", "#FFB27A"
     ears = ["-92,-222 -70,-318 -20,-262", "92,-222 70,-318 20,-262"]
@@ -246,61 +262,114 @@ def build_cat(x: float, y: float, mono: Face) -> str:
             )
         return "".join(shapes)
 
-    def eye(ex: float) -> str:
+    def eye(ex: float, wink: bool) -> str:
+        blink = [(0, "1 1"), (3.5, "1 1"), (3.6, "1 .08"), (3.72, "1 1")]
+        if wink:
+            blink += [(4.15, "1 1"), (4.28, "1 .08"), (4.5, "1 .08"), (4.64, "1 1")]
+        blink += [(LOOP, "1 1")]
+        look = [(0, "0 0"), (2.8, "0 0"), (3.15, "2 -6"), (4.7, "2 -6"), (5.1, "0 0"), (LOOP, "0 0")]
         return (
-            f'<ellipse cx="{ex}" cy="-206" rx="32" ry="34" fill="#FFC75A" opacity=".14" filter="url(#catGlow)"/>'
-            f'<g transform="translate({ex} -206)"><g>'
-            '<animateTransform attributeName="transform" type="scale" dur="5.5s" repeatCount="indefinite" '
-            'values="1 1;1 1;1 .08;1 1;1 1" keyTimes="0;.9;.935;.97;1"/>'
+            f'<g transform="translate({ex} -206)"><g>{animate("scale", blink, ease=False)}'
             '<ellipse rx="22" ry="25" fill="url(#catEye)"/>'
+            f'<g>{animate("translate", look)}'
             f'<ellipse cx="-6" cy="3" rx="13" ry="17" fill="{ink}"/>'
             '<circle cx="-12" cy="-8" r="6.5" fill="#FFF"/>'
             '<circle cx="5" cy="11" r="2.6" fill="#FFF" opacity=".85"/>'
-            "</g></g>"
+            "</g></g></g>"
         )
+
+    lens = [(-73, -229), (11, -229)]  # x, y of each 62 x 48 lens
+    glint_x = [(0, "-120 0"), (0.8, "-120 0"), (1.5, "120 0"), (5, "-120 0"), (8.9, "-120 0"), (9.6, "120 0"), (LOOP, "120 0")]
+    glint_o = [(0, "0"), (0.78, "0"), (0.86, ".7"), (1.44, ".7"), (1.52, "0"), (8.88, "0"), (8.96, ".7"), (9.54, ".7"), (9.62, "0"), (LOOP, "0")]
+    slide = [(0, "0 0"), (2.6, "0 0"), (3.1, "0 30"), (4.7, "0 30"), (5.2, "0 0"), (LOOP, "0 0")]
+    shades = f"""
+      <g>{animate("translate", slide)}
+        <g stroke="#08080A" stroke-width="5">{"".join(f'<rect x="{lx}" y="{ly}" width="62" height="48" rx="15" fill="url(#lens)"/>' for lx, ly in lens)}</g>
+        <g clip-path="url(#lensClip)"><rect x="-20" y="-245" width="26" height="80" fill="url(#glint)" transform="skewX(-24)">
+          {animate("translate", glint_x, ease=False)}{animate("opacity", glint_o, ease=False, transform=False)}</rect></g>
+        {"".join(f'<path d="M{lx + 11} {ly + 11}q8 -4 18 -3" fill="none" stroke="#FFF" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>' for lx, ly in lens)}
+        <rect x="-81" y="-236" width="162" height="10" rx="5" fill="#141418"/>
+        <rect x="-75" y="-236" width="150" height="1.5" rx=".75" fill="#FFF" opacity=".3"/>
+        <rect x="-12" y="-220" width="24" height="5" rx="2.5" fill="#141418"/>
+      </g>"""
+
+    bob = [(0, "0 0")]
+    for i in range(4):
+        bob += [(0.3 + i * 0.6, "0 8"), (0.6 + i * 0.6, "0 0")]
+    bob += [(5.6, "0 0")]
+    for i in range(4):
+        bob += [(5.9 + i * 0.6, "0 3"), (6.2 + i * 0.6, "0 0")]
+    bob += [(LOOP, "0 0")]
+    tilt = [(0, "0 0 -190"), (2.6, "0 0 -190"), (3.2, "-8 0 -190"), (4.6, "-8 0 -190"), (5.2, "0 0 -190"),
+            (8.3, "0 0 -190"), (8.8, "9 0 -190"), (9.4, "9 0 -190"), (LOOP, "0 0 -190")]
+
+    def paw(px: float, start: float) -> str:
+        taps = [(0, "0 0"), (start, "0 0")]
+        for i in range(4):
+            taps += [(start + 0.15 + i * 0.6, "0 -8"), (start + 0.3 + i * 0.6, "0 0")]
+        taps += [(LOOP, "0 0")]
+        toes = "".join(f'<line x1="{px + dx}" y1="-136" x2="{px + dx}" y2="-130"/>' for dx in (-8, 8))
+        return (
+            f'<g>{animate("translate", taps)}'
+            f'<ellipse cx="{px}" cy="-140" rx="26.2" ry="17.2" fill="{rim}" opacity=".8"/>'
+            f'<ellipse cx="{px}" cy="-140" rx="24" ry="15" fill="{ink}"/>'
+            f'<g stroke="#2C2F37" stroke-width="2.2" stroke-linecap="round">{toes}</g></g>'
+        )
+
+    sparkle_o = [(0, "1"), (8.0, "1"), (8.2, "0"), (9.3, "0"), (9.5, "1"), (LOOP, "1")]
+    passed_o = [(0, "0"), (8.05, "0"), (8.25, "1"), (9.25, "1"), (9.45, "0"), (LOOP, "0")]
+    passed = mono.path("PASSED", 0, -42, 14, tracking=0.16, anchor="middle")
+
+    code_bits = [("</>", -150, -300, 5.7), ("{ }", 158, -282, 6.5)]
+    floating = "".join(
+        f'<path class="emit" style="animation-delay:{delay}s" d="{mono.path(text, bx, by, 19, anchor="middle")}" fill="#9BDCFF"/>'
+        for text, bx, by, delay in code_bits
+    ) + sparkle(170, -210, 9, "#FFC75A", ' class="emit" style="animation-delay:7.3s"')
 
     whiskers = "".join(
         f'<line x1="{s * 60}" y1="{y1}" x2="{s * 132}" y2="{y2}"/>'
         for s in (-1, 1)
         for y1, y2 in ((-180, -192), (-172, -171), (-164, -150))
     )
-    paws = [(-46, -140), (46, -140)]
-    code_bits = [("</>", -150, -300, 0.0), ("{ }", 158, -282, 2.2)]
-    floating = "".join(
-        f'<path class="floaty" style="animation-delay:{delay}s" d="{mono.path(text, bx, by, 19, anchor="middle")}" fill="#9BDCFF"/>'
-        for text, bx, by, delay in code_bits
-    ) + sparkle(170, -210, 9, "#FFC75A", ' class="floaty" style="animation-delay:3.6s"')
-
     tail = "M100 -18C166 -28 182 -96 152 -132C138 -150 114 -144 120 -124"
     return f"""
   <g transform="translate({x} {y})">
     <g>
-      <animateTransform attributeName="transform" type="rotate" dur="4.2s" repeatCount="indefinite"
-        values="-7 100 -18;9 100 -18;-7 100 -18" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/>
+      <animateTransform attributeName="transform" type="rotate" dur="2.5s" repeatCount="indefinite"
+        values="-7 100 -18;10 100 -18;-7 100 -18" keyTimes="0;.5;1" calcMode="spline" keySplines="{EASE};{EASE}"/>
       <path d="{tail}" fill="none" stroke="{rim}" stroke-opacity=".75" stroke-width="23" stroke-linecap="round"/>
       <path d="{tail}" fill="none" stroke="{ink}" stroke-width="19" stroke-linecap="round"/>
     </g>
-    <g opacity=".8">{silhouette(rim, 2.2)}</g>
-    {silhouette(ink, 0)}
-    <polygon points="-82,-238 -70,-296 -42,-262" fill="#F49AB0" opacity=".42" stroke="#F49AB0" stroke-width="5" stroke-linejoin="round"/>
-    <polygon points="82,-238 70,-296 42,-262" fill="#F49AB0" opacity=".42" stroke="#F49AB0" stroke-width="5" stroke-linejoin="round"/>
-    <ellipse cx="0" cy="-140" rx="120" ry="78" fill="url(#screenLight)" clip-path="url(#catHead)"/>
-    {eye(-40)}{eye(40)}
-    <ellipse cx="-68" cy="-170" rx="14" ry="7" fill="#FF7A9A" opacity=".32"/>
-    <ellipse cx="68" cy="-170" rx="14" ry="7" fill="#FF7A9A" opacity=".32"/>
-    <path d="M-8 -177H8L0 -168Z" fill="#F49AB0" stroke="#F49AB0" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M-12 -161Q-6 -154 0 -161Q6 -154 12 -161" fill="none" stroke="#D5D8DE" stroke-opacity=".75" stroke-width="2.4" stroke-linecap="round"/>
-    <g stroke="#E8EAEE" stroke-opacity=".38" stroke-width="1.6" stroke-linecap="round">{whiskers}</g>
+    <g>{animate("translate", bob)}<g>{animate("rotate", tilt)}
+      <g opacity=".8">{silhouette(rim, 2.2)}</g>
+      {silhouette(ink, 0)}
+      <polygon points="-82,-238 -70,-296 -42,-262" fill="#F49AB0" opacity=".42" stroke="#F49AB0" stroke-width="5" stroke-linejoin="round"/>
+      <polygon points="82,-238 70,-296 42,-262" fill="#F49AB0" opacity=".42" stroke="#F49AB0" stroke-width="5" stroke-linejoin="round"/>
+      <ellipse cx="0" cy="-140" rx="120" ry="78" fill="url(#screenLight)" clip-path="url(#catHead)"/>
+      {eye(-40, wink=False)}{eye(40, wink=True)}
+      <ellipse cx="-68" cy="-170" rx="14" ry="7" fill="#FF7A9A" opacity=".32"/>
+      <ellipse cx="68" cy="-170" rx="14" ry="7" fill="#FF7A9A" opacity=".32"/>
+      <path d="M-8 -177H8L0 -168Z" fill="#F49AB0" stroke="#F49AB0" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M-12 -161Q-6 -154 0 -161Q6 -154 12 -161" fill="none" stroke="#D5D8DE" stroke-opacity=".75" stroke-width="2.4" stroke-linecap="round"/>
+      <g stroke="#E8EAEE" stroke-opacity=".38" stroke-width="1.6" stroke-linecap="round">{whiskers}</g>
+      {shades}
+    </g></g>
     <rect x="-124" y="-140" width="248" height="140" rx="15" fill="url(#lid)"/>
     <rect x="-123.5" y="-139.5" width="247" height="139" rx="14.5" fill="none" stroke="#FFFFFF" stroke-opacity=".13"/>
     <rect x="-104" y="-139.5" width="208" height="1.2" fill="#FFFFFF" opacity=".28"/>
     <rect x="-140" y="-9" width="280" height="10" rx="4" fill="url(#base)"/>
     <rect x="-140" y="-9" width="280" height="1.2" rx=".6" fill="#FFFFFF" opacity=".3"/>
     <rect x="-22" y="-9" width="44" height="4" rx="2" fill="#0B0C0F" opacity=".6"/>
-    <circle class="breathe" cx="0" cy="-70" r="34" fill="#FFC75A" opacity=".13" filter="url(#catGlow)"/>
-    {sparkle(0, -70, 19, "#FFD27A")}
-    {"".join(f'<ellipse cx="{px}" cy="{py}" rx="26.2" ry="17.2" fill="{rim}" opacity=".8"/><ellipse cx="{px}" cy="{py}" rx="24" ry="15" fill="{ink}"/>' for px, py in paws)}
-    <g stroke="#2C2F37" stroke-width="2.2" stroke-linecap="round">{"".join(f'<line x1="{px + dx}" y1="-136" x2="{px + dx}" y2="-130"/>' for px, _ in paws for dx in (-8, 8))}</g>
+    <g>{animate("opacity", sparkle_o, transform=False)}
+      <circle class="breathe" cx="0" cy="-70" r="34" fill="#FFC75A" opacity=".13" filter="url(#catGlow)"/>
+      {sparkle(0, -70, 19, "#FFD27A")}
+    </g>
+    <g opacity="0">{animate("opacity", passed_o, transform=False)}
+      <circle cx="0" cy="-78" r="36" fill="#3DDC84" opacity=".16" filter="url(#catGlow)"/>
+      <path d="M-15 -80L-4 -69L17 -92" fill="none" stroke="#3DDC84" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="{passed}" fill="#3DDC84"/>
+    </g>
+    {paw(-46, 5.6)}{paw(46, 5.9)}
     {floating}
   </g>"""
 
@@ -318,6 +387,15 @@ def cat_defs() -> str:
   </linearGradient>
   <linearGradient id="base" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#3A3D46"/><stop offset="1" stop-color="#16171C"/>
+  </linearGradient>
+  <linearGradient id="lens" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#140B26"/><stop offset=".55" stop-color="#3A1D5C"/><stop offset="1" stop-color="#FF7A45"/>
+  </linearGradient>
+  <clipPath id="lensClip"><rect x="-73" y="-229" width="62" height="48" rx="15"/><rect x="11" y="-229" width="62" height="48" rx="15"/></clipPath>
+  <linearGradient id="glint" x1="0" x2="1" y1="0" y2="0">
+    <stop offset="0" stop-color="#FFF" stop-opacity="0"/><stop offset=".35" stop-color="#FFF" stop-opacity=".55"/>
+    <stop offset=".5" stop-color="#FFF" stop-opacity=".95"/><stop offset=".65" stop-color="#FFF" stop-opacity=".55"/>
+    <stop offset="1" stop-color="#FFF" stop-opacity="0"/>
   </linearGradient>
   <clipPath id="catHead"><ellipse cx="0" cy="-192" rx="100" ry="80"/></clipPath>
   <filter id="catGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>"""
