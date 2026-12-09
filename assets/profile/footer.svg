@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="80" viewBox="0 0 1280 80" role="img" aria-label="A glowing horizon line">
+<style>
+@keyframes breathe { 0%, 100% { opacity: .72 } 50% { opacity: 1 } }
+@keyframes sweep { 0% { transform: translateX(0) } 100% { transform: translateX(1540px) } }
+@keyframes pulse { 0%, 100% { opacity: 1 } 50% { opacity: .2 } }
+@keyframes twinkle { 0%, 100% { opacity: .15 } 50% { opacity: .7 } }
+.breathe { animation: breathe 7s ease-in-out infinite }
+.sweep { animation: sweep 6.5s cubic-bezier(.55, 0, .45, 1) infinite }
+.pulse { animation: pulse 2.2s ease-in-out infinite }
+.twinkle { animation: twinkle 4s ease-in-out infinite }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important } }
+</style>
+<defs>
+    <linearGradient id="line" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#FF5A2E" stop-opacity="0"/>
+      <stop offset="0.220" stop-color="#FF6A3D" stop-opacity=".5"/>
+      <stop offset="0.500" stop-color="#FFE7B8"/>
+      <stop offset="0.780" stop-color="#FF6A3D" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#FF5A2E" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="spark" x1="0" x2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#FF8A4C" stop-opacity=".62"/>
+      <stop offset=".45" stop-color="#FF5A2E" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#FF5A2E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="core" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#FFD9A0" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#FFB26B" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="6"/></filter>
+  <clipPath id="frame"><rect width="1280" height="80"/></clipPath>
+</defs>
+<g clip-path="url(#frame)">
+  <g class="breathe"><ellipse cx="640.0" cy="40.0" rx="384" ry="22" fill="url(#sun)"/></g>
+  <rect x="0" y="37.0" width="1280" height="6" fill="url(#line)" opacity=".7" filter="url(#soft)"/>
+  <rect x="0" y="39.25" width="1280" height="1.5" fill="url(#line)"/>
+  <rect class="sweep" x="-260" y="38.75" width="260" height="2.5" fill="url(#spark)" opacity=".9"/>
+</g>
+</svg>

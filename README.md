@@ -1,88 +1,31 @@
 <a href="https://dorillo-portfolio.xo.je/">
-  <img src="./assets/banner.jpg" width="100%" alt="Ivan Lee Dorillo — Laravel, PHP, and MySQL. BSIT student building AI-assisted, test-verified web apps." />
+  <img src="./assets/profile/hero.svg" width="100%" alt="Ivan Lee Dorillo. My prime hasn’t started yet. Full-stack web developer: Laravel, PHP, MySQL. Open to internships." />
 </a>
 
 <p align="center">
-  <a href="https://dorillo-portfolio.xo.je/"><b>Portfolio</b></a> ·
-  <a href="https://www.linkedin.com/in/ivan-lee-dorillo-0585aa426/"><b>LinkedIn</b></a> ·
-  <a href="mailto:ivanleedorillo@gmail.com"><b>Email</b></a>
+  <a href="https://dorillo-portfolio.xo.je/"><kbd>&nbsp;portfolio&nbsp;↗&nbsp;</kbd></a>&nbsp;
+  <a href="https://www.linkedin.com/in/ivan-lee-dorillo-0585aa426/"><kbd>&nbsp;linkedin&nbsp;↗&nbsp;</kbd></a>&nbsp;
+  <a href="mailto:ivanleedorillo@gmail.com"><kbd>&nbsp;email&nbsp;↗&nbsp;</kbd></a>
 </p>
 
-I'm a third-year BSIT student at Baliuag Polytechnic College in the Philippines. I build Laravel and PHP web apps with AI coding tools, and I check what the AI writes with automated tests and my own code review.
+<br>
 
-**Open to:** web development internships (Laravel · PHP · MySQL) and project collaboration.
-
-## Featured work
-
-<table>
-  <tr>
-    <td colspan="2">
-      <a href="https://github.com/ivanleedorillo-ops/HorizonDownload">
-        <img src="./assets/projects/horizondownload.jpg" width="100%" alt="HorizonDownload home page with a link input and Analyze button" />
-      </a>
-
-### [HorizonDownload](https://github.com/ivanleedorillo-ops/HorizonDownload)
-
-A Laravel 12 media downloader for public YouTube, TikTok, and Facebook links. It prepares files in a supervised background queue, merges HD video and audio with FFmpeg, and delivers them through short-lived download tickets.
-
-**222 PHPUnit tests · 90 Playwright browser runs · SSRF-safe URL validation**
-
-`Laravel 12` `PHP 8.2` `Alpine.js` `MySQL` `FFmpeg` `Playwright` · [Live showcase →](https://ivanleedorillo-ops.github.io/HorizonDownload/)
-
-  </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="https://github.com/ivanleedorillo-ops/HorizonBias">
-        <img src="./assets/projects/horizonbias.jpg" width="100%" alt="HorizonBias landing page for multi-timeframe gold market bias" />
-      </a>
-
-### [HorizonBias](https://github.com/ivanleedorillo-ops/HorizonBias)
-
-A gold (XAU/USD) market dashboard. It scores seven timeframes with indicators calculated in PHP, has two AI models review macro news separately, and lets Laravel, not the AI, decide the consensus. Exports PDF and Word reports.
-
-**Deterministic, auditable scoring · no trade signals**
-
-`Laravel 12` `PHP` `Alpine.js` `MySQL`
-
-  </td>
-    <td width="50%" valign="top">
-      <a href="https://github.com/ivanleedorillo-ops/ResearchVault">
-        <img src="./assets/projects/researchvault.jpg" width="100%" alt="ResearchVault institutional research repository home page" />
-      </a>
-
-### [ResearchVault](https://github.com/ivanleedorillo-ops/ResearchVault)
-
-My capstone project: a research repository for schools. Librarians upload and manage approved studies; students browse, search, and download them without an account.
-
-**Capstone · in development**
-
-`Laravel` `PHP` `MySQL` `Blade`
-
-  </td>
-  </tr>
-</table>
-
-**More:** [PHP Learning Journey](https://github.com/ivanleedorillo-ops/PHP-Learning-Journey) (lesson-by-lesson PHP practice, [live](https://ivanleedorillo-ops.github.io/PHP-Learning-Journey/)) · [Ohana Biz](https://ohanabiz.xo.je/index.php) (team project: clients track their service requests) · [Corner Cravings](https://github.com/rheywindarantan-web/Corner-Cravings) (team restaurant site I contributed to) · [Portfolio site source](https://github.com/ivanleedorillo-ops/Dorillo-Portfolio)
-
-## How I build
-
-- **AI drafts, tests decide.** I plan and generate code with AI tools, then review it and keep it only when the tests pass. In HorizonDownload and HorizonBias, tests use mocked services and never call real APIs.
-- **Security from the start.** Input validation, rate limits, Content Security Policy, and secrets kept out of Git.
-- **Clear limits.** I write down what an app does not do: HorizonBias states plainly that it gives no trade advice, and HorizonDownload has a responsible-use policy.
-
-## Toolbox
-
-<p>
-  <img src="https://skillicons.dev/icons?i=php,laravel,mysql,js,alpinejs,html,css,git,github,vscode&perline=10" alt="PHP, Laravel, MySQL, JavaScript, Alpine.js, HTML, CSS, Git, GitHub, and VS Code" />
+<p align="center">
+  <a href="https://github.com/ivanleedorillo-ops/HorizonDownload"><img src="./assets/profile/card-horizondownload.webp" width="49%" alt="01 HorizonDownload: a queue-powered Laravel 12 media downloader for public YouTube, TikTok and Facebook links. 222 PHPUnit tests and 90 browser runs." /></a>
+  <a href="https://github.com/ivanleedorillo-ops/HorizonBias"><img src="./assets/profile/card-horizonbias.webp" width="49%" alt="02 HorizonBias: a gold market bias engine. Seven timeframes scored in PHP; AI advises, Laravel decides. No trade signals." /></a>
+  <br>
+  <a href="https://github.com/ivanleedorillo-ops/YTA-V2"><img src="./assets/profile/card-hypothestick.webp" width="49%" alt="03 HypotheStick Studio (YTA-V2): a browser animation studio for YouTube where every video is code, played live at 60 fps. 46 Shorts and 4 long videos." /></a>
+  <a href="https://github.com/ivanleedorillo-ops/PHP-Learning-Journey"><img src="./assets/profile/card-php-learning-journey.webp" width="49%" alt="04 PHP Learning Journey: core PHP from the first variable to MySQL, one lesson at a time. Lesson 4 of 27." /></a>
 </p>
 
-Also: PHPUnit, Playwright, Vite, XAMPP. Currently learning: database design, Laravel queues, and deployment.
+<br>
 
-## Let's connect
+<img src="./assets/profile/loadout.webp" width="100%" alt="Loadout. Role: full-stack web developer, BSIT 3rd year. Backend: PHP 8, Laravel 12, MySQL, queues and schedulers. Frontend: Alpine.js, JavaScript, HTML, CSS, Vite. Quality: PHPUnit, Playwright, CSP, rate limiting. Creative: Canvas 2D, GLSL shaders, Three.js, Python TTS. Workflow: AI writes the first draft, tests decide what ships. Status: open to internships and collaborations." />
 
-I'm happy to talk about internships, projects, or web development in general.
+<p align="center">
+  <sub>also building&nbsp; <a href="https://github.com/ivanleedorillo-ops/ResearchVault">ResearchVault</a> &nbsp;·&nbsp; <a href="https://github.com/ivanleedorillo-ops/Dorillo-Portfolio">portfolio source</a></sub>
+</p>
 
-[LinkedIn](https://www.linkedin.com/in/ivan-lee-dorillo-0585aa426/) · [Email](mailto:ivanleedorillo@gmail.com) · [Portfolio](https://dorillo-portfolio.xo.je/) · [Facebook](https://web.facebook.com/ivanlee.dorillo)
+<img src="./assets/profile/footer.svg" width="100%" alt="" />
 
-<sub>Build · Test · Learn · Improve</sub>
+<p align="center"><sub>build · test · learn · improve</sub></p>
