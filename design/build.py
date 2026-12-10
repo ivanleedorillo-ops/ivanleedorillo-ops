@@ -314,6 +314,19 @@ def flash(start: float, rise: float, end: float, peak: str = "1", fall: float | 
     return [(0, "0"), (start, "0"), (start + rise, peak), (end, peak), (end + (rise if fall is None else fall), "0"), (LOOP, "0")]
 
 
+def windows(spans: list[tuple[float, float]], rise: float = 0.03, on: str = "1", off: str = "0") -> list[tuple]:
+    """Opacity frames that are `on` inside each (start, end) span and `off` elsewhere. Spans may touch 0 or LOOP."""
+    frames = [(0, on if spans[0][0] == 0 else off)]
+    for start, end in spans:
+        if start > 0:
+            frames += [(start, off), (start + rise, on)]
+        if end < LOOP:
+            frames += [(end, on), (end + rise, off)]
+    if frames[-1][0] != LOOP:
+        frames.append((LOOP, on if spans[-1][1] >= LOOP else off))
+    return frames
+
+
 def toolbelt_layout() -> list[dict]:
     items, x = [], ROW_LEFT
     for group_index, group in enumerate(TOOLBELT):
@@ -512,6 +525,8 @@ def deagle(slide: str = "", mag: str = "") -> str:
     return f"""
       <path d="M-8 -3H15Q19 -3 20 2L31 40Q32 46 26 47L7 48Q2 48 1 43L-9 4Z" fill="#16171B" stroke="#FFB27A" stroke-opacity=".45" stroke-width="1.2"/>
       <path d="M-3 3H13L23 39L9 40Z" fill="#23252B"/><g fill="#34373F">{dots}</g>
+      <g fill="#F49AB0" transform="translate(16 31) rotate(-16)"><ellipse cy="2.4" rx="3.6" ry="3"/>
+        <circle cx="-3.6" cy="-2.6" r="1.5"/><circle cy="-4" r="1.5"/><circle cx="3.6" cy="-2.6" r="1.5"/></g>
       <g>{mag}<path d="M2 44L28 42L29.5 49Q30 52 27 52L5 53Q2 53 2 50Z" fill="#BFC5CF" stroke="{edge}" stroke-width="1"/></g>
       <path d="M-44 -4L-47 12Q-48 21 -40 21H-16Q-10 21 -9 15L-7 -4" fill="none" stroke="#AEB4BE" stroke-width="4.4" stroke-linejoin="round"/>
       <path d="M-47.5 11L-53 13" stroke="#AEB4BE" stroke-width="3.6" stroke-linecap="round"/>
@@ -547,7 +562,7 @@ def camo(seed: int, box: tuple[float, float, float, float], count: int) -> str:
     return "".join(out)
 
 
-VEST = "M-62 -118C-79 -104 -87 -78 -88 -48L-89 -36H89L88 -48C87 -78 79 -104 62 -118Z"
+VEST = "M-56 -118C-71 -104 -78 -80 -79 -50L-79 -38H79L79 -50C78 -80 71 -104 56 -118Z"
 HELMET = "M-109 -230C-112 -266 -82 -301 0 -303C82 -301 112 -266 109 -230C72 -239 -72 -239 -109 -230Z"
 
 
@@ -568,18 +583,30 @@ def build_cat(x: float, y: float, fight: dict) -> str:
     drop, insert, release = fight["mag_drop"], fight["insert"], fight["release"]
     first, last, eighth = shots[0], shots[-1], shots[MAG_SIZE - 1]
 
+    def twitch(side: int) -> str:
+        """Ear flick: out and back twice, around the base of the ear."""
+        pivot = f"{56 * side} -242"
+        frames = [(0, f"0 {pivot}")]
+        for t in ((0.62, 4.62, 9.5) if side < 0 else (0.98, 3.3, 8.2)):
+            frames += [(t, f"0 {pivot}"), (t + 0.06, f"{13 * side} {pivot}"), (t + 0.13, f"0 {pivot}"),
+                       (t + 0.19, f"{9 * side} {pivot}"), (t + 0.27, f"0 {pivot}")]
+        frames.append((LOOP, f"0 {pivot}"))
+        return animate("rotate", frames)
+
+    flicks = {ears[0]: twitch(-1), ears[1]: twitch(1)}
+
     def silhouette(color: str, grow: float, parts: list[str], head: bool = True) -> str:
         shapes = [f'<ellipse cx="0" cy="-192" rx="{100 + grow}" ry="{80 + grow}" fill="{color}"/>'] if head else []
         for points in parts:
             shapes.append(
                 f'<polygon points="{points}" fill="{color}" stroke="{color}" '
-                f'stroke-width="{10 + grow * 2}" stroke-linejoin="round"/>'
+                f'stroke-width="{10 + grow * 2}" stroke-linejoin="round">{flicks.get(points, "")}</polygon>'
             )
         return "".join(shapes)
 
     pink_ears = "".join(
-        f'<polygon points="{points}" fill="#F49AB0" opacity=".42" stroke="#F49AB0" stroke-width="5" stroke-linejoin="round"/>'
-        for points in ("-82,-238 -70,-296 -42,-262", "82,-238 70,-296 42,-262")
+        f'<polygon points="{points}" fill="#F49AB0" opacity=".42" stroke="#F49AB0" stroke-width="5" stroke-linejoin="round">{twitch(side)}</polygon>'
+        for side, points in ((-1, "-82,-238 -70,-296 -42,-262"), (1, "82,-238 70,-296 42,-262"))
     )
 
     # ---- eyes and shades
@@ -659,6 +686,55 @@ def build_cat(x: float, y: float, fight: dict) -> str:
             (9.5, "6 0 -190"), (9.8, "6 0 -190"), (LOOP, "0 0 -190")]
     screen = [(0, "1"), (FLIP, "1"), (FLIP + 0.15, "0"), (LAPTOP_BACK - 0.05, "0"), (LAPTOP_BACK + 0.1, "1"), (LOOP, "1")]
 
+    def blush(cx: float) -> str:
+        lines = "".join(f'<line x1="{cx + dx - 2}" y1="-166" x2="{cx + dx + 2}" y2="-174"/>' for dx in (-7, 0, 7))
+        return (f'<ellipse cx="{cx}" cy="-170" rx="15" ry="8" fill="#FF7A9A" opacity=".36"/>'
+                f'<g stroke="#FF9BB3" stroke-opacity=".8" stroke-width="1.8" stroke-linecap="round">{lines}</g>')
+
+    shout = [(FLIP - 0.06, FLIP + 0.3), (HELMET_ON - 0.02, HELMET_ON + 0.22)]  # open mouth
+    blep = [(0, 1.0), (peek + 0.48, peek + 1.1), (9.4, LOOP)]  # tongue out: typing, and with the wink
+    mouth = f"""
+      <g>{fade(windows(shout, on="0", off="1"))}
+        <path d="M-12 -161Q-6 -154 0 -161Q6 -154 12 -161" fill="none" stroke="#D5D8DE" stroke-opacity=".75" stroke-width="2.4" stroke-linecap="round"/></g>
+      <g opacity="0">{fade(windows(shout))}
+        <path d="M-10 -163Q0 -159 10 -163Q9 -148 0 -147Q-9 -148 -10 -163Z" fill="#2A0F18" stroke="#D5D8DE" stroke-opacity=".5" stroke-width="1.4"/>
+        <ellipse cx="0" cy="-151.5" rx="5" ry="3" fill="#F27D9A"/></g>
+      <g opacity="0">{fade(windows(blep))}
+        <path d="M-4 -159.5V-154Q-4 -149.5 0 -149.5Q4 -149.5 4 -154V-159.5Z" fill="#F27D9A"/>
+        <line x1="0" y1="-157" x2="0" y2="-153" stroke="#D9607F" stroke-width="1" stroke-linecap="round"/></g>"""
+
+    sweat = f"""
+      <g transform="translate(100 -222)"><g opacity="0">{fade(flash(drop - 0.14, 0.05, insert + 0.05, fall=0.12))}
+        {animate("translate", [(0, "0 -4"), (drop - 0.14, "0 -4"), (insert + 0.17, "0 8"), (LOOP, "0 8")])}
+        <path d="M0 -9C3 -4 6.5 0 6.5 3.8C6.5 7.4 3.6 9.6 0 9.6C-3.6 9.6 -6.5 7.4 -6.5 3.8C-6.5 0 -3 -4 0 -9Z" fill="#8FD8FF" stroke="{ink}" stroke-width="1.2"/>
+        <ellipse cx="-2.2" cy="3" rx="1.6" ry="2.6" fill="#FFF" opacity=".8"/></g></g>"""
+
+    pops = "".join(  # sparkles when the helmet lands
+        f'<g transform="translate({sx} {sy})"><g>'
+        f'{animate("scale", [(0, "0"), (HELMET_ON + d, "0"), (HELMET_ON + d + 0.12, "1", EASE_OUT), (HELMET_ON + d + 0.4, "0", EASE_IN), (LOOP, "0")])}'
+        f'<path d="{SPARKLE}" transform="scale({size})" fill="#FFD27A"/></g></g>'
+        for sx, sy, size, d in ((-134, -284, 13, 0), (136, -268, 11, 0.04), (-120, -224, 8, 0.08), (118, -318, 8, 0.11))
+    )
+
+    heart_t = peek + 0.62
+    heart = f"""
+      <g transform="translate(88 -238)"><g opacity="0">
+        {fade([(0, "0"), (heart_t, "0"), (heart_t + 0.08, "1"), (heart_t + 0.6, "1"), (heart_t + 0.85, "0"), (LOOP, "0")])}
+        {animate("translate", [(0, "0 0"), (heart_t, "0 0"), (heart_t + 0.85, "14 -46", EASE_OUT), (LOOP, "14 -46")])}
+        <g>{animate("scale", [(0, ".3"), (heart_t, ".3"), (heart_t + 0.14, "1.25", EASE_OUT), (heart_t + 0.26, "1"), (LOOP, "1")])}
+          <path d="M0 6C-7 0 -11 -3.5 -11 -8C-11 -11.5 -8.3 -13.5 -5.5 -13.5C-3 -13.5 -1.2 -12 0 -10C1.2 -12 3 -13.5 5.5 -13.5C8.3 -13.5 11 -11.5 11 -8C11 -3.5 7 0 0 6Z" fill="#FF7A9A"/>
+          <ellipse cx="-5.5" cy="-8.5" rx="2" ry="2.8" fill="#FFF" opacity=".7" transform="rotate(30 -5.5 -8.5)"/></g></g></g>"""
+
+    note = ('<ellipse rx="5.2" ry="3.9" transform="rotate(-22)"/><rect x="3.4" y="-19" width="2.2" height="19" rx="1"/>'
+            '<path d="M5.6 -19q8 3 6.5 11q-1.5 -5.5 -6.5 -6.5z"/>')
+    notes = "".join(  # music notes while it vibes at the laptop
+        f'<g transform="translate({nx} {ny})"><g opacity="0">'
+        f'{fade([(0, "0"), (t0, "0"), (t0 + 0.12, ".9"), (t0 + 0.6, ".9"), (t0 + 0.85, "0"), (LOOP, "0")])}'
+        f'{animate("translate", [(0, "0 0"), (t0, "0 0"), (t0 + 0.85, f"{dx} -38", EASE_OUT), (LOOP, f"{dx} -38")])}'
+        f'<g fill="#FFC75A">{note}</g></g></g>'
+        for nx, ny, dx, t0 in ((128, -252, 10, 0.05), (-132, -262, -8, 0.42), (126, -242, 12, 9.1))
+    )
+
     whiskers = "".join(
         f'<line x1="{s * 60}" y1="{y1}" x2="{s * 132}" y2="{y2}"/>'
         for s in (-1, 1)
@@ -671,21 +747,22 @@ def build_cat(x: float, y: float, fight: dict) -> str:
       {pink_ears}
       <g>{fade(screen)}<ellipse cx="0" cy="-140" rx="120" ry="78" fill="url(#screenLight)" clip-path="url(#catHead)"/></g>
       {eye(-40, wink=False)}{eye(40, wink=True)}
-      <ellipse cx="-68" cy="-170" rx="14" ry="7" fill="#FF7A9A" opacity=".32"/>
-      <ellipse cx="68" cy="-170" rx="14" ry="7" fill="#FF7A9A" opacity=".32"/>
+      {blush(-68)}{blush(68)}
       <path d="M-8 -177H8L0 -168Z" fill="#F49AB0" stroke="#F49AB0" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M-12 -161Q-6 -154 0 -161Q6 -154 12 -161" fill="none" stroke="#D5D8DE" stroke-opacity=".75" stroke-width="2.4" stroke-linecap="round"/>
+      {mouth}
       <g stroke="#E8EAEE" stroke-opacity=".38" stroke-width="1.6" stroke-linecap="round">{whiskers}</g>
       {shades}
       {helmet}
+      {sweat}{pops}{heart}
     </g></g>"""
 
     # ---- body and gear (hidden behind the laptop until the flip)
-    body = "M-58 -124C-80 -112 -92 -74 -92 -38C-92 -14 -82 0 -60 0H60C82 0 92 -14 92 -38C92 -74 80 -112 58 -124Z"
+    # everything stays above y = 0.2 so nothing peeks out under the laptop base (which ends at y = 1)
+    body = "M-52 -124C-72 -112 -82 -78 -82 -42C-82 -16 -70 -2 -50 -2H50C70 -2 82 -16 82 -42C82 -78 72 -112 52 -124Z"
     feet = "".join(
-        f'<ellipse cx="{fx}" cy="-3" rx="32.2" ry="14.2" fill="{rim}" opacity=".8"/><ellipse cx="{fx}" cy="-3" rx="30" ry="12" fill="{ink}"/>'
-        f'<g stroke="#2C2F37" stroke-width="2.2" stroke-linecap="round"><line x1="{fx - 9}" y1="0" x2="{fx - 9}" y2="6"/><line x1="{fx + 9}" y1="0" x2="{fx + 9}" y2="6"/></g>'
-        for fx in (-42, 42)
+        f'<ellipse cx="{fx}" cy="-12" rx="26.2" ry="12.2" fill="{rim}" opacity=".8"/><ellipse cx="{fx}" cy="-12" rx="24" ry="10" fill="{ink}"/>'
+        f'<g stroke="#2C2F37" stroke-width="2.2" stroke-linecap="round"><line x1="{fx - 7}" y1="-9" x2="{fx - 7}" y2="-4"/><line x1="{fx + 7}" y1="-9" x2="{fx + 7}" y2="-4"/></g>'
+        for fx in (-34, 34)
     )
     pouches = "".join(
         f'<rect x="{px - 11}" y="-63" width="22" height="27" rx="3" fill="#58533A" stroke="#2E2C20" stroke-width="1"/>'
@@ -699,14 +776,14 @@ def build_cat(x: float, y: float, fight: dict) -> str:
     <path d="{body}" fill="{ink}"/>
     {feet}
     <path d="{VEST}" fill="#77704F" stroke="{rim}" stroke-opacity=".55" stroke-width="2"/>
-    <g clip-path="url(#vestClip)">{camo(3, (-92, -122, 92, -34), 46)}
+    <g clip-path="url(#vestClip)">{camo(3, (-84, -122, 84, -34), 42)}
       <g>{animate("translate", [(0, "-90 0"), (HELMET_ON - 0.02, "-90 0"), (HELMET_ON + 0.34, "200 0"), (LOOP, "200 0")], ease=False)}
         <rect x="-40" y="-130" width="26" height="110" fill="url(#glint)" opacity=".55" transform="skewX(-20)"/></g></g>
-    <g stroke="#3E3B2A" stroke-width="2.2"><line x1="-84" y1="-72" x2="84" y2="-72"/><line x1="-86" y1="-66" x2="86" y2="-66"/></g>
+    <g stroke="#3E3B2A" stroke-width="2.2"><line x1="-76" y1="-72" x2="76" y2="-72"/><line x1="-78" y1="-66" x2="78" y2="-66"/></g>
     {pouches}
     <rect x="56" y="-66" width="20" height="30" rx="3" fill="#4E4A34" stroke="#2E2C20" stroke-width="1"/>
     <path d="M70 -66Q73 -84 67 -100" fill="none" stroke="#1C1D22" stroke-width="3" stroke-linecap="round"/><circle cx="67" cy="-101" r="2.6" fill="#1C1D22"/>
-    <rect x="-91" y="-38" width="182" height="11" rx="3" fill="#2A2B24"/>
+    <rect x="-82" y="-38" width="164" height="11" rx="3" fill="#2A2B24"/>
     <rect x="-11" y="-40.5" width="22" height="15" rx="3" fill="#3D3F38" stroke="#6B6E64" stroke-width="1"/>
     <rect x="-5" y="-35.5" width="10" height="5" rx="1" fill="#24251F"/>
     <g opacity="1">{fade([(0, "1"), (GRAB, "1"), (GRAB + 0.01, "0"), (holster, "0"), (holster + 0.01, "1"), (LOOP, "1")])}
@@ -798,11 +875,14 @@ def build_cat(x: float, y: float, fight: dict) -> str:
         return (f'<line {line} stroke="{rim}" stroke-opacity=".8" stroke-width="27.4">{anim}</line>'
                 f'<line {line} stroke="{ink}" stroke-width="23">{anim}</line>')
 
-    def paw(track: list[tuple], holding: str = "") -> str:
+    def paw(track: list[tuple], holding: str = "", beans: list[tuple] | None = None) -> str:
+        pads = (f'<g fill="#F49AB0" opacity="0">{fade(beans)}<ellipse cy="3.5" rx="7.5" ry="5.8"/>'
+                '<circle cx="-9.5" cy="-5" r="3.3"/><circle cy="-8.8" r="3.5"/><circle cx="9.5" cy="-5" r="3.3"/></g>') if beans else ""
         return (
             f'<g>{animate("translate", [(t, xy(p)) for t, p in track])}{holding}'
             f'<ellipse rx="21.2" ry="17.2" fill="{rim}" opacity=".8"/><ellipse rx="19" ry="15" fill="{ink}"/>'
-            '<g stroke="#2C2F37" stroke-width="2.2" stroke-linecap="round"><line x1="-7" y1="4" x2="-7" y2="10"/><line x1="7" y1="4" x2="7" y2="10"/></g></g>'
+            '<g stroke="#2C2F37" stroke-width="2.2" stroke-linecap="round"><line x1="-7" y1="4" x2="-7" y2="10"/><line x1="7" y1="4" x2="7" y2="10"/></g>'
+            f"{pads}</g>"
         )
 
     new_mag = (
@@ -812,8 +892,8 @@ def build_cat(x: float, y: float, fight: dict) -> str:
         '<rect x="-7" y="-8" width="14" height="5" rx="1.5" fill="#BFC5CF"/></g></g>'
     )
     paws = (
-        f'<g>{fade([(0, "1"), (GRAB, "1"), (GRAB + 0.01, "0"), (holster, "0"), (holster + 0.01, "1"), (LOOP, "1")])}{paw(left)}</g>'
-        f"{paw(right, new_mag)}"
+        f'<g>{fade([(0, "1"), (GRAB, "1"), (GRAB + 0.01, "0"), (holster, "0"), (holster + 0.01, "1"), (LOOP, "1")])}{paw(left, beans=windows([(1.33, 1.62), (HELMET_OFF - 0.1, HELMET_OFF + 0.18)]))}</g>'
+        f"{paw(right, new_mag, windows([(1.33, 1.62)]))}"
     )
     arms = arm(SHOULDERS[0], left) + arm(SHOULDERS[1], right)
 
@@ -891,25 +971,20 @@ def build_cat(x: float, y: float, fight: dict) -> str:
 
     # ---- combat aura behind the cat once the helmet is on
     aura = [(0, "0"), (HELMET_ON - 0.1, "0"), (HELMET_ON + 0.05, ".95"), (DRAWN + 0.4, ".4"), (holster + 0.2, ".4"), (HELMET_OFF + 0.2, "0"), (LOOP, "0")]
-    ring = f"""
-    <g transform="translate(0 -232)"><g opacity="0">{fade([(0, "0"), (HELMET_ON, "0"), (HELMET_ON + 0.02, ".8"), (HELMET_ON + 0.28, "0"), (LOOP, "0")])}
-      {animate("scale", [(0, ".5"), (HELMET_ON, ".5"), (HELMET_ON + 0.28, "1.5", EASE_OUT), (LOOP, "1.5")])}
-      <ellipse rx="112" ry="40" fill="none" stroke="#FFD9A0" stroke-width="4"/></g></g>"""
-
-    tail = "M100 -18C166 -28 182 -96 152 -132C138 -150 114 -144 120 -124"
+    tail = "M66 -22C150 -26 182 -96 152 -132C138 -150 114 -144 120 -124"
     return f"""
   <g transform="translate({x} {y})">
     <g opacity="0">{fade(aura)}<ellipse cx="0" cy="-160" rx="260" ry="220" fill="url(#aura)"/></g>
-    {ring}
     <g>
       <animateTransform attributeName="transform" type="rotate" dur="2.5s" repeatCount="indefinite"
-        values="-7 100 -18;10 100 -18;-7 100 -18" keyTimes="0;.5;1" calcMode="spline" keySplines="{EASE};{EASE}"/>
+        values="-7 66 -22;10 66 -22;-7 66 -22" keyTimes="0;.5;1" calcMode="spline" keySplines="{EASE};{EASE}"/>
       <path d="{tail}" fill="none" stroke="{rim}" stroke-opacity=".75" stroke-width="23" stroke-linecap="round"/>
       <path d="{tail}" fill="none" stroke="{ink}" stroke-width="19" stroke-linecap="round"/>
     </g>
     {gear}
     {arms}
     {head}
+    {notes}
     {pistol}
     {"".join(debris)}
     {laptop}

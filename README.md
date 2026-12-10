@@ -1,5 +1,5 @@
 <a href="https://ivanleedorillo-ops.github.io/Dorillo-Portfolio/">
-  <img src="./assets/profile/hero.svg" width="100%" alt="Ivan Lee Dorillo. AI-assisted dev. Uses PHP, Laravel, MySQL, JavaScript, HTML5, CSS, Alpine.js, Python, Git, GitHub, VS Code, Vite, Gemini, OpenAI and Claude. Open to internships. A cute black cat in sunglasses flips its laptop away to reveal a camo plate carrier, a combat helmet drops onto its head, it draws a Desert Eagle from its chest holster and shoots every logo in the row, reloading halfway, for a perfect 15/15. It holds the smoking barrel up, holsters, winks over its shades, flicks the helmet away and the laptop drops back into place." />
+  <img src="./assets/profile/hero.svg" width="100%" alt="Ivan Lee Dorillo. AI-assisted dev. Uses PHP, Laravel, MySQL, JavaScript, HTML5, CSS, Alpine.js, Python, Git, GitHub, VS Code, Vite, Gemini, OpenAI and Claude. Open to internships. A cute black cat in sunglasses types with its tongue out, then flips its laptop away to reveal a camo plate carrier, a combat helmet drops onto its head, it draws a Desert Eagle from its chest holster and shoots every logo in the row, reloading halfway, for a perfect 15/15. It holds the smoking barrel up, holsters, winks over its shades with a little heart, flicks the helmet away and the laptop drops back into place." />
 </a>
 
 <p align="center">
