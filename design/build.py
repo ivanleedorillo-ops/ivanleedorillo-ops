@@ -22,6 +22,7 @@ from __future__ import annotations
 import html
 import io
 import os
+import math
 import random
 import re
 import shutil
@@ -235,13 +236,20 @@ def sparkle(x: float, y: float, size: float, fill: str, extra: str = "") -> str:
     return f'<path d="{SPARKLE}" transform="translate({x} {y}) scale({size})" fill="{fill}"{extra}/>'
 
 
-LOOP = 10  # seconds; every cat animation repeats on this shared timeline
+LOOP = 10  # seconds; every hero animation repeats on this shared timeline
 EASE = ".42 0 .58 1"
+
+CAT_X, HORIZON = 1060, 432
+ROW_LEFT, ROW_TOP, ICON_SIZE, ICON_STEP, GROUP_GAP = 80, 371, 34, 52, 22
+GUN_PIVOT = (-100, -152)  # cat-local point where the paw grips the pistol
+MUZZLE = (-92, -10)  # gun-local tip of the barrel (after the 1.25x scale); it points along -x
+DRAW, FIRST_SHOT, SHOT_GAP, RESPAWN, RESPAWN_GAP = 1.55, 2.4, 0.27, 7.7, 0.06
 
 
 def animate(kind: str, frames: list[tuple[float, str]], ease: bool = True, transform: bool = True) -> str:
     """One SMIL animation on the shared LOOP timeline. frames: (seconds, value), from 0 to LOOP."""
     assert frames[0][0] == 0 and frames[-1][0] == LOOP, frames
+    assert all(a[0] < b[0] for a, b in zip(frames, frames[1:])), frames
     times = ";".join(f"{t / LOOP:.4f}" for t, _ in frames)
     values = ";".join(v for _, v in frames)
     mode = f'calcMode="spline" keySplines="{";".join([EASE] * (len(frames) - 1))}"' if ease else 'calcMode="linear"'
@@ -249,18 +257,148 @@ def animate(kind: str, frames: list[tuple[float, str]], ease: bool = True, trans
     return f'<animate{"Transform" if transform else ""} {target} dur="{LOOP}s" repeatCount="indefinite" keyTimes="{times}" values="{values}" {mode}/>'
 
 
-def build_cat(x: float, y: float, mono: Face) -> str:
-    """A black chibi cat in sunglasses, peeking over a laptop on the horizon at (x, y).
+def flash(start: float, rise: float, end: float, peak: str = "1") -> list[tuple[float, str]]:
+    """Opacity frames: hidden, visible from `start` (+rise), hidden again after `end`."""
+    return [(0, "0"), (start, "0"), (start + rise, peak), (end, peak), (end + rise, "0"), (LOOP, "0")]
+
+
+def toolbelt_layout() -> list[dict]:
+    items, x = [], ROW_LEFT
+    for group_index, group in enumerate(TOOLBELT):
+        for slug, color in group:
+            svg = (DESIGN / "icons" / f"{slug}.svg").read_text(encoding="utf-8")
+            items.append({
+                "slug": slug, "color": color, "group": group_index, "x": x,
+                "cx": x + ICON_SIZE / 2, "cy": ROW_TOP + ICON_SIZE / 2,
+                "d": re.search(r'<path d="([^"]+)"', svg).group(1),
+                "name": html.unescape(re.search(r"<title>(.*?)</title>", svg).group(1)),
+                "spark": "#A88BFA" if color.startswith("url(") else color,
+            })
+            x += ICON_STEP
+        x += GROUP_GAP
+    return items
+
+
+def shot_plan(items: list[dict]) -> list[dict]:
+    """Shoot the nearest logo first so every shot has a clear line; respawn left to right."""
+    px, py = CAT_X + GUN_PIVOT[0], HORIZON + GUN_PIVOT[1]
+    shots = []
+    for k, item in enumerate(reversed(items)):
+        t = FIRST_SHOT + k * SHOT_GAP
+        angle = math.degrees(math.atan2(item["cy"] - py, item["cx"] - px)) - 180
+        a = math.radians(angle)
+        mx, my = MUZZLE
+        muzzle = (px + mx * math.cos(a) - my * math.sin(a), py + mx * math.sin(a) + my * math.cos(a))
+        item["hit"] = t + 0.06
+        shots.append({"t": t, "angle": angle, "muzzle": muzzle, "item": item})
+    for i, item in enumerate(items):
+        item["respawn"] = RESPAWN + i * RESPAWN_GAP
+    return shots
+
+
+def build_toolbelt(items: list[dict]) -> str:
+    """The logo row. Each logo pops when it is hit and bounces back in at respawn."""
+    out, scale = [], ICON_SIZE / 24
+    for prev, item in zip(items, items[1:]):
+        if item["group"] != prev["group"]:
+            mid = (prev["x"] + ICON_SIZE + item["x"]) / 2
+            out.append(f'<rect x="{mid - 0.5:.1f}" y="{ROW_TOP + 3}" width="1" height="{ICON_SIZE - 6}" fill="#FFF" opacity=".16"/>')
+    for item in items:
+        h, r = item["hit"], item["respawn"]
+        opacity = [(0, "1"), (h + 0.05, "1"), (h + 0.16, "0"), (r, "0"), (r + 0.06, "1"), (LOOP, "1")]
+        size = [(0, "1"), (h, "1"), (h + 0.09, "1.45"), (h + 0.17, ".3"), (r - 0.01, ".2"), (r + 0.12, "1.18"), (r + 0.22, "1"), (LOOP, "1")]
+        out.append(
+            f'<g transform="translate({item["cx"]} {item["cy"]})"><g>'
+            f'{animate("opacity", opacity, ease=False, transform=False)}{animate("scale", size)}'
+            f'<path d="{item["d"]}" transform="translate({-ICON_SIZE / 2} {-ICON_SIZE / 2}) scale({scale})" fill="{item["color"]}"/>'
+            "</g></g>"
+        )
+    return "\n  ".join(out)
+
+
+def build_gunfx(shots: list[dict]) -> str:
+    """Drawn above the logos: crosshair, tracers, impact sparks and barrel smoke (absolute coordinates)."""
+    out = []
+    for shot in shots:
+        t, (mx, my), item = shot["t"], shot["muzzle"], shot["item"]
+        tx, ty = item["cx"], item["cy"]
+        length = math.hypot(tx - mx, ty - my)
+        line = f'x1="{mx:.1f}" y1="{my:.1f}" x2="{tx:.1f}" y2="{ty:.1f}"'
+        out.append(
+            f'<g opacity="0">{animate("opacity", flash(t, 0.015, t + 0.08), ease=False, transform=False)}'
+            f'<line {line} stroke="#FF8A4C" stroke-width="7" stroke-linecap="round" opacity=".55" filter="url(#iconGlow)"/>'
+            f'<line {line} stroke="#FFE7B8" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="{length:.0f} {length:.0f}">'
+            f'{animate("stroke-dashoffset", [(0, f"{length:.0f}"), (t, f"{length:.0f}"), (t + 0.05, "0"), (LOOP, "0")], ease=False, transform=False)}'
+            "</line></g>"
+        )
+        h = item["hit"]
+        rays = "".join(
+            f'<line x1="{12 * math.cos(math.radians(a)):.1f}" y1="{12 * math.sin(math.radians(a)):.1f}" '
+            f'x2="{22 * math.cos(math.radians(a)):.1f}" y2="{22 * math.sin(math.radians(a)):.1f}"/>'
+            for a in range(0, 360, 45)
+        )
+        dots = "".join(
+            f'<circle cx="{27 * math.cos(math.radians(a)):.1f}" cy="{27 * math.sin(math.radians(a)):.1f}" r="2.2"/>'
+            for a in range(22, 360, 90)
+        )
+        out.append(
+            f'<g transform="translate({tx} {ty})"><g opacity="0">'
+            f'{animate("opacity", [(0, "0"), (h, "0"), (h + 0.02, "1"), (h + 0.3, "0"), (LOOP, "0")], ease=False, transform=False)}'
+            f'{animate("scale", [(0, ".4"), (h, ".4"), (h + 0.3, "1.5"), (LOOP, "1.5")])}'
+            f'<g>{animate("opacity", [(0, "1"), (h + 0.05, "1"), (h + 0.11, "0"), (LOOP, "0")], ease=False, transform=False)}'
+            f'<circle r="10" fill="#FFF3DC"/></g>'
+            f'<g stroke="{item["spark"]}" stroke-width="3" stroke-linecap="round">{rays}</g>'
+            f'<g fill="{item["spark"]}">{dots}</g></g></g>'
+        )
+
+    first, last = shots[0], shots[-1]
+    move = [(0, f'{first["item"]["cx"]} {first["item"]["cy"]}')]
+    size = [(0, "1.3")]
+    for prev, shot in zip([None] + shots, shots):
+        t, pos = shot["t"], f'{shot["item"]["cx"]} {shot["item"]["cy"]}'
+        if prev is not None:
+            move += [(prev["t"] + 0.08, f'{prev["item"]["cx"]} {prev["item"]["cy"]}'), (t - 0.05, pos)]
+        size += [(t - 0.05, "1.3"), (t - 0.005, "1"), (t + 0.1, "1")]
+    move += [(LOOP, f'{last["item"]["cx"]} {last["item"]["cy"]}')]
+    size += [(LOOP, "1.3")]
+    ticks = "".join(
+        f'<line x1="{14 * dx}" y1="{14 * dy}" x2="{27 * dx}" y2="{27 * dy}"/>' for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+    )
+    out.append(
+        f'<g>{animate("translate", move)}<g opacity="0">'
+        f'{animate("opacity", flash(first["t"] - 0.35, 0.15, last["t"] + 0.12), ease=False, transform=False)}'
+        f'<g>{animate("scale", size)}'
+        f'<circle r="21" fill="none" stroke="#FF5A4E" stroke-width="2"/>'
+        f'<g stroke="#FF5A4E" stroke-width="2" stroke-linecap="round">{ticks}</g>'
+        f'<circle r="2.6" fill="#FF5A4E"/></g></g></g>'
+    )
+
+    sx, sy = last["muzzle"]
+    t = last["t"] + 0.1
+    for i, (dx, r) in enumerate(((0, 5), (-6, 7), (3, 9))):
+        start = t + i * 0.12
+        out.append(
+            f'<g transform="translate({sx + dx:.1f} {sy:.1f})"><g opacity="0">'
+            f'{animate("opacity", [(0, "0"), (start, "0"), (start + 0.1, ".5"), (start + 0.9, "0"), (LOOP, "0")], ease=False, transform=False)}'
+            f'{animate("translate", [(0, "0 0"), (start, "0 0"), (start + 0.9, f"{-4 - i * 3} -34"), (LOOP, f"{-4 - i * 3} -34")])}'
+            f'<circle r="{r}" fill="#C9CDD4"/></g></g>'
+        )
+    return "\n  ".join(out)
+
+
+def build_cat(x: float, y: float, mono: Face, shots: list[dict]) -> str:
+    """A black chibi cat in sunglasses with a laptop on the horizon at (x, y).
 
     Local coordinates: (0, 0) is the middle of the laptop's bottom edge, negative
-    y is up. One 10-second loop: vibe (head bob), peek over the shades (tilt,
-    blink, wink), type (paws tap, code floats up), tests pass, tilt, repeat.
+    y is up. One LOOP: vibe, draw the pistol, shoot every logo (the lid keeps
+    score), twirl and holster, peek over the shades with a wink, vibe again.
     Outlines get an amber rim light by drawing each shape slightly wider in
     amber underneath the black.
     """
     ink, rim = "#0B0C0F", "#FFB27A"
     ears = ["-92,-222 -70,-318 -20,-262", "92,-222 70,-318 20,-262"]
     cheeks = ["-94,-196 -116,-166 -84,-150", "94,-196 116,-166 84,-150"]
+    first, last = shots[0], shots[-1]
 
     def silhouette(color: str, grow: float) -> str:
         shapes = [f'<ellipse cx="0" cy="-192" rx="{100 + grow}" ry="{80 + grow}" fill="{color}"/>']
@@ -272,11 +410,11 @@ def build_cat(x: float, y: float, mono: Face) -> str:
         return "".join(shapes)
 
     def eye(ex: float, wink: bool) -> str:
-        blink = [(0, "1 1"), (3.5, "1 1"), (3.6, "1 .08"), (3.72, "1 1")]
+        blink = [(0, "1 1"), (6.95, "1 1"), (7.05, "1 .08"), (7.17, "1 1")]
         if wink:
-            blink += [(4.15, "1 1"), (4.28, "1 .08"), (4.5, "1 .08"), (4.64, "1 1")]
+            blink += [(7.4, "1 1"), (7.53, "1 .08"), (7.75, "1 .08"), (7.89, "1 1")]
         blink += [(LOOP, "1 1")]
-        look = [(0, "0 0"), (2.8, "0 0"), (3.15, "2 -6"), (4.7, "2 -6"), (5.1, "0 0"), (LOOP, "0 0")]
+        look = [(0, "0 0"), (6.6, "0 0"), (6.95, "2 -6"), (7.9, "2 -6"), (8.25, "0 0"), (LOOP, "0 0")]
         return (
             f'<g transform="translate({ex} -206)"><g>{animate("scale", blink, ease=False)}'
             '<ellipse rx="22" ry="25" fill="url(#catEye)"/>'
@@ -288,9 +426,9 @@ def build_cat(x: float, y: float, mono: Face) -> str:
         )
 
     lens = [(-73, -229), (11, -229)]  # x, y of each 62 x 48 lens
-    glint_x = [(0, "-120 0"), (0.8, "-120 0"), (1.5, "120 0"), (5, "-120 0"), (8.9, "-120 0"), (9.6, "120 0"), (LOOP, "120 0")]
-    glint_o = [(0, "0"), (0.78, "0"), (0.86, ".7"), (1.44, ".7"), (1.52, "0"), (8.88, "0"), (8.96, ".7"), (9.54, ".7"), (9.62, "0"), (LOOP, "0")]
-    slide = [(0, "0 0"), (2.6, "0 0"), (3.1, "0 30"), (4.7, "0 30"), (5.2, "0 0"), (LOOP, "0 0")]
+    glint_x = [(0, "-120 0"), (0.6, "-120 0"), (1.3, "120 0"), (5, "-120 0"), (8.9, "-120 0"), (9.6, "120 0"), (LOOP, "120 0")]
+    glint_o = [(0, "0"), (0.58, "0"), (0.66, ".7"), (1.24, ".7"), (1.32, "0"), (8.88, "0"), (8.96, ".7"), (9.54, ".7"), (9.62, "0"), (LOOP, "0")]
+    slide = [(0, "0 0"), (6.5, "0 0"), (6.9, "0 30"), (7.9, "0 30"), (8.3, "0 0"), (LOOP, "0 0")]
     shades = f"""
       <g>{animate("translate", slide)}
         <g stroke="#08080A" stroke-width="5">{"".join(f'<rect x="{lx}" y="{ly}" width="62" height="48" rx="15" fill="url(#lens)"/>' for lx, ly in lens)}</g>
@@ -302,38 +440,86 @@ def build_cat(x: float, y: float, mono: Face) -> str:
         <rect x="-12" y="-220" width="24" height="5" rx="2.5" fill="#141418"/>
       </g>"""
 
-    bob = [(0, "0 0")]
-    for i in range(4):
-        bob += [(0.3 + i * 0.6, "0 8"), (0.6 + i * 0.6, "0 0")]
-    bob += [(5.6, "0 0")]
-    for i in range(4):
-        bob += [(5.9 + i * 0.6, "0 3"), (6.2 + i * 0.6, "0 0")]
-    bob += [(LOOP, "0 0")]
-    tilt = [(0, "0 0 -190"), (2.6, "0 0 -190"), (3.2, "-8 0 -190"), (4.6, "-8 0 -190"), (5.2, "0 0 -190"),
-            (8.3, "0 0 -190"), (8.8, "9 0 -190"), (9.4, "9 0 -190"), (LOOP, "0 0 -190")]
+    bob = [(0, "0 0"), (0.3, "0 8"), (0.6, "0 0"), (0.9, "0 8"), (1.2, "0 0")]
+    for shot in shots:
+        bob += [(shot["t"], "0 0"), (shot["t"] + 0.04, "0 2"), (shot["t"] + 0.14, "0 0")]
+    bob += [(8.6, "0 0"), (8.9, "0 8"), (9.2, "0 0"), (9.5, "0 8"), (9.8, "0 0"), (LOOP, "0 0")]
+    tilt = [(0, "0 0 -190"), (1.5, "0 0 -190"), (1.9, "-5 0 -190"), (6.3, "-5 0 -190"), (6.7, "-9 0 -190"),
+            (7.9, "-9 0 -190"), (8.3, "0 0 -190"), (8.9, "0 0 -190"), (9.2, "7 0 -190"), (9.6, "7 0 -190"), (LOOP, "0 0 -190")]
 
-    def paw(px: float, start: float) -> str:
-        taps = [(0, "0 0"), (start, "0 0")]
-        for i in range(4):
-            taps += [(start + 0.15 + i * 0.6, "0 -8"), (start + 0.3 + i * 0.6, "0 0")]
-        taps += [(LOOP, "0 0")]
-        toes = "".join(f'<line x1="{px + dx}" y1="-136" x2="{px + dx}" y2="-130"/>' for dx in (-8, 8))
+    def paw(px: float, toes: bool = True) -> str:
+        lines = "".join(f'<line x1="{px + dx}" y1="-136" x2="{px + dx}" y2="-130"/>' for dx in (-8, 8)) if toes else ""
         return (
-            f'<g>{animate("translate", taps)}'
             f'<ellipse cx="{px}" cy="-140" rx="26.2" ry="17.2" fill="{rim}" opacity=".8"/>'
             f'<ellipse cx="{px}" cy="-140" rx="24" ry="15" fill="{ink}"/>'
-            f'<g stroke="#2C2F37" stroke-width="2.2" stroke-linecap="round">{toes}</g></g>'
+            f'<g stroke="#2C2F37" stroke-width="2.2" stroke-linecap="round">{lines}</g>'
         )
 
-    sparkle_o = [(0, "1"), (8.0, "1"), (8.2, "0"), (9.3, "0"), (9.5, "1"), (LOOP, "1")]
-    passed_o = [(0, "0"), (8.05, "0"), (8.25, "1"), (9.25, "1"), (9.45, "0"), (LOOP, "0")]
-    passed = mono.path("PASSED", 0, -42, 14, tracking=0.16, anchor="middle")
+    holster = last["t"] + 0.77  # after the twirl
+    # the left paw lifts off the lid as the pistol comes up, and returns after the holster
+    left_paw_o = [(0, "1"), (DRAW - 0.05, "1"), (DRAW + 0.1, "0"), (holster + 0.35, "0"), (holster + 0.5, "1"), (LOOP, "1")]
+    left_paw_m = [(0, "0 0"), (DRAW - 0.05, "0 0"), (DRAW + 0.1, "-40 -14"), (holster + 0.35, "-40 -14"), (holster + 0.5, "0 0"), (LOOP, "0 0")]
 
-    code_bits = [("</>", -150, -300, 5.7), ("{ }", 158, -282, 6.5)]
-    floating = "".join(
-        f'<path class="emit" style="animation-delay:{delay}s" d="{mono.path(text, bx, by, 19, anchor="middle")}" fill="#9BDCFF"/>'
-        for text, bx, by, delay in code_bits
-    ) + sparkle(170, -210, 9, "#FFC75A", ' class="emit" style="animation-delay:7.3s"')
+    aim = [(0, f'{first["angle"]:.2f}')]
+    for prev, shot in zip(shots, shots[1:]):
+        aim += [(prev["t"] + 0.1, f'{prev["angle"]:.2f}'), (shot["t"] - 0.05, f'{shot["angle"]:.2f}')]
+    aim += [(last["t"] + 0.25, f'{last["angle"]:.2f}'), (last["t"] + 0.75, f'{last["angle"] - 360:.2f}'), (LOOP, f'{last["angle"] - 360:.2f}')]
+    recoil = [(0, "0 0")]
+    flare = [(0, "0")]
+    for shot in shots:
+        t = shot["t"]
+        recoil += [(t, "0 0"), (t + 0.03, "8 -2"), (t + 0.15, "0 0")]
+        flare += [(t, "0"), (t + 0.015, "1"), (t + 0.07, "0")]
+    recoil += [(LOOP, "0 0")]
+    flare += [(LOOP, "0")]
+    draw = [(0, "26 40"), (DRAW, "26 40"), (DRAW + 0.4, "0 0"), (holster, "0 0"), (holster + 0.4, "26 40"), (LOOP, "26 40")]
+    shown = [(0, "0"), (DRAW, "0"), (DRAW + 0.15, "1"), (holster + 0.25, "1"), (holster + 0.4, "0"), (LOOP, "0")]
+    star = " ".join(
+        f"{(13 if i % 2 == 0 else 5) * math.cos(math.radians(i * 22.5)):.1f},{(13 if i % 2 == 0 else 5) * math.sin(math.radians(i * 22.5)):.1f}"
+        for i in range(16)
+    )
+    mx, my = MUZZLE
+    pistol = f"""
+    <g transform="translate({GUN_PIVOT[0]} {GUN_PIVOT[1]})"><g>{animate("translate", draw)}
+      <g opacity="0">{animate("opacity", shown, ease=False, transform=False)}<g>{animate("rotate", aim)}
+        <g>{animate("translate", recoil)}<g transform="scale(1.25)">
+          <path d="M-14 -1L2 -1L9 27Q10 32 5 33L-5 34Q-10 34 -10 30Z" fill="#17181D" stroke="{rim}" stroke-opacity=".45" stroke-width="1"/>
+          <path d="M-30 4Q-30 15 -19 15L-11 15" fill="none" stroke="#1C1E24" stroke-width="3" stroke-linecap="round"/>
+          <path d="M-20 4q1 5 -2 8" fill="none" stroke="#3A3D46" stroke-width="2.4" stroke-linecap="round"/>
+          <rect x="-52" y="-3" width="52" height="8" rx="2.5" fill="#1C1E24"/>
+          <rect x="-72" y="-16" width="74" height="15" rx="4" fill="url(#gunMetal)" stroke="{rim}" stroke-opacity=".55" stroke-width="1"/>
+          <rect x="-68" y="-16" width="66" height="1.6" rx=".8" fill="#FFF" opacity=".35"/>
+          <rect x="-58" y="-9.5" width="40" height="2" rx="1" fill="{rim}" opacity=".9"/>
+          <g stroke="#0B0C0F" stroke-width="1.2" opacity=".7"><line x1="-12" y1="-14" x2="-12" y2="-3"/><line x1="-8" y1="-14" x2="-8" y2="-3"/><line x1="-4" y1="-14" x2="-4" y2="-3"/></g>
+          <rect x="-68" y="-19" width="4" height="3" rx="1" fill="#2B2E36"/>
+          <rect x="-9" y="-19" width="6" height="3" rx="1" fill="#2B2E36"/>
+          <rect x="-75" y="-12" width="4" height="8" rx="1.5" fill="#0B0C0F"/></g>
+          <g transform="translate({mx - 4} {my})" opacity="0">{animate("opacity", flare, ease=False, transform=False)}
+            <circle r="16" fill="#FFB46B" opacity=".5" filter="url(#catGlow)"/>
+            <polygon points="{star}" fill="#FFE7B8"/>
+          </g>
+        </g>
+        <ellipse cx="-1" cy="9" rx="15.5" ry="13.5" fill="{rim}" opacity=".8"/>
+        <ellipse cx="-1" cy="9" rx="13.5" ry="11.5" fill="{ink}"/>
+        <g stroke="#2C2F37" stroke-width="2" stroke-linecap="round"><line x1="-6" y1="13" x2="-6" y2="18"/><line x1="3" y1="13" x2="3" y2="18"/></g>
+      </g></g>
+    </g></g>"""
+
+    hits = [shot["item"]["hit"] for shot in shots]
+    score_end = holster + 0.45
+    board = [f'<g opacity="0">{animate("opacity", flash(DRAW + 0.1, 0.02, hits[-1] - 0.02), ease=False, transform=False)}'
+             f'<path d="{mono.path("HITS", 0, -98, 12, tracking=0.24, anchor="middle")}" fill="#8B8F98"/></g>',
+             f'<g opacity="0">{animate("opacity", flash(hits[-1], 0.02, score_end), ease=False, transform=False)}'
+             f'<path d="{mono.path("PERFECT", 0, -98, 12, tracking=0.24, anchor="middle")}" fill="#3DDC84"/></g>']
+    for count in range(len(shots) + 1):
+        start = DRAW + 0.1 if count == 0 else hits[count - 1]
+        end = hits[count] - 0.02 if count < len(shots) else score_end
+        color = "#3DDC84" if count == len(shots) else "#FFC75A"
+        board.append(
+            f'<g opacity="0">{animate("opacity", flash(start, 0.02, end), ease=False, transform=False)}'
+            f'<path d="{mono.path(f"{count:02d}/{len(shots)}", 0, -56, 30, anchor="middle")}" fill="{color}"/></g>'
+        )
+    logo_o = [(0, "1"), (DRAW - 0.05, "1"), (DRAW + 0.12, "0"), (score_end, "0"), (score_end + 0.2, "1"), (LOOP, "1")]
 
     whiskers = "".join(
         f'<line x1="{s * 60}" y1="{y1}" x2="{s * 132}" y2="{y2}"/>'
@@ -369,17 +555,14 @@ def build_cat(x: float, y: float, mono: Face) -> str:
     <rect x="-140" y="-9" width="280" height="10" rx="4" fill="url(#base)"/>
     <rect x="-140" y="-9" width="280" height="1.2" rx=".6" fill="#FFFFFF" opacity=".3"/>
     <rect x="-22" y="-9" width="44" height="4" rx="2" fill="#0B0C0F" opacity=".6"/>
-    <g>{animate("opacity", sparkle_o, transform=False)}
+    <g>{animate("opacity", logo_o, ease=False, transform=False)}
       <circle class="breathe" cx="0" cy="-70" r="34" fill="#FFC75A" opacity=".13" filter="url(#catGlow)"/>
       {sparkle(0, -70, 19, "#FFD27A")}
     </g>
-    <g opacity="0">{animate("opacity", passed_o, transform=False)}
-      <circle cx="0" cy="-78" r="36" fill="#3DDC84" opacity=".16" filter="url(#catGlow)"/>
-      <path d="M-15 -80L-4 -69L17 -92" fill="none" stroke="#3DDC84" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="{passed}" fill="#3DDC84"/>
-    </g>
-    {paw(-46, 5.6)}{paw(46, 5.9)}
-    {floating}
+    {"".join(board)}
+    <g>{animate("opacity", left_paw_o, ease=False, transform=False)}{animate("translate", left_paw_m)}{paw(-46)}</g>
+    {paw(46)}
+    {pistol}
   </g>"""
 
 
@@ -397,6 +580,9 @@ def cat_defs() -> str:
   <linearGradient id="base" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#3A3D46"/><stop offset="1" stop-color="#16171C"/>
   </linearGradient>
+  <linearGradient id="gunMetal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4A4E58"/><stop offset=".5" stop-color="#2A2D34"/><stop offset="1" stop-color="#17181D"/>
+  </linearGradient>
   <linearGradient id="lens" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#140B26"/><stop offset=".55" stop-color="#3A1D5C"/><stop offset="1" stop-color="#FF7A45"/>
   </linearGradient>
@@ -410,36 +596,9 @@ def cat_defs() -> str:
   <filter id="catGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>"""
 
 
-def build_toolbelt(left: float, top: float, size: float = 30, step: float = 46, group_gap: float = 22) -> tuple[str, list[str]]:
-    """The logo row. A soft glow travels along it once per LOOP, lifting each logo in turn."""
-    icons, names, x, index = [], [], left, 0
-    total = sum(len(group) for group in TOOLBELT)
-    for g, group in enumerate(TOOLBELT):
-        if g:
-            icons.append(f'<rect x="{x - step + size + (group_gap + step - size) / 2 - 0.5:.1f}" y="{top + 3}" width="1" height="{size - 6}" fill="#FFF" opacity=".16"/>')
-        for slug, color in group:
-            svg = (DESIGN / "icons" / f"{slug}.svg").read_text(encoding="utf-8")
-            d = re.search(r'<path d="([^"]+)"', svg).group(1)
-            names.append(html.unescape(re.search(r"<title>(.*?)</title>", svg).group(1)))
-            peak = 0.6 + index * (8.4 / max(total - 1, 1))
-            glow = [(0, "0"), (peak - 0.45, "0"), (peak, ".9"), (peak + 0.6, "0"), (LOOP, "0")]
-            lift = [(0, "0 0"), (peak - 0.45, "0 0"), (peak, "0 -5"), (peak + 0.6, "0 0"), (LOOP, "0 0")]
-            scale = size / 24
-            icons.append(
-                f'<g transform="translate({x:.1f} {top})"><g>{animate("translate", lift)}'
-                f'<g opacity="0">{animate("opacity", glow, transform=False)}'
-                f'<path d="{d}" transform="scale({scale})" fill="{color}" filter="url(#iconGlow)"/></g>'
-                f'<path d="{d}" transform="scale({scale})" fill="{color}"/></g></g>'
-            )
-            x += step
-            index += 1
-        x += group_gap
-    return "\n  ".join(icons), names
-
-
 def build_hero() -> str:
-    width, height, horizon = 1280, 560, 432
-    cat_x = 1060
+    width, height, horizon = 1280, 560, HORIZON
+    cat_x = CAT_X
     sans = Face("Geist[wght].ttf", 600)
     serif = Face("InstrumentSerif-Italic.ttf")
     mono = Face("GeistMono[wght].ttf", 450)
@@ -467,7 +626,10 @@ def build_hero() -> str:
 
     name = sans.path(HERO["name"], 74, 262, 120, tracking=-0.045)
     motto = serif.path(HERO["motto"], 80, 340, motto_size, tracking=-0.005)
-    toolbelt, tool_names = build_toolbelt(80, 371, size=34, step=52)
+    items = toolbelt_layout()
+    shots = shot_plan(items)
+    toolbelt = build_toolbelt(items)
+    tool_names = [item["name"] for item in items]
     status = mono.path(HERO["status"], 104, 86, 16, tracking=0.14)
     place = mono.path(HERO["place"], 1200, 86, 16, tracking=0.14, anchor="end")
     foot_left = mono.path(HERO["foot_left"], 80, 510, 15, tracking=0.16)
@@ -501,7 +663,7 @@ def build_hero() -> str:
   <rect width="{width}" height="{height}" fill="#07080A"/>
   {"".join(stars)}
   {horizon_layer(width, horizon, cx=cat_x)}
-  {build_cat(cat_x, horizon, mono)}
+  {build_cat(cat_x, horizon, mono, shots)}
   <rect x="0" y="{horizon + 1}" width="{width}" height="{height - horizon}" fill="#060607" opacity=".7"/>
   <rect x="0" y="{horizon + 1}" width="{width}" height="{height - horizon}" fill="url(#ground)"/>
   {ticks}
@@ -512,6 +674,7 @@ def build_hero() -> str:
   <path d="{name}" fill="url(#ink)"/>
   <path d="{motto}" fill="url(#warm)"/>
   {toolbelt}
+  {build_gunfx(shots)}
   <path d="{foot_left}" fill="#5C6169"/>
   <path d="{foot_right}" fill="#5C6169"/>
   <rect width="{width}" height="{height}" filter="url(#grain)" opacity=".045"/>

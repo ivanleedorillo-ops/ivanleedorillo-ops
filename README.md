@@ -1,5 +1,5 @@
 <a href="https://ivanleedorillo-ops.github.io/Dorillo-Portfolio/">
-  <img src="./assets/profile/hero.svg" width="100%" alt="Ivan Lee Dorillo. AI-assisted dev. Uses PHP, Laravel, MySQL, JavaScript, HTML5, CSS, Alpine.js, Python, Git, GitHub, VS Code, Vite, Gemini, OpenAI and Claude. Open to internships. A cute black cat in sunglasses vibes, peeks over its shades and types on a laptop until the tests pass." />
+  <img src="./assets/profile/hero.svg" width="100%" alt="Ivan Lee Dorillo. AI-assisted dev. Uses PHP, Laravel, MySQL, JavaScript, HTML5, CSS, Alpine.js, Python, Git, GitHub, VS Code, Vite, Gemini, OpenAI and Claude. Open to internships. A cute black cat in sunglasses pulls a cartoon pistol, shoots every logo in the row for a perfect 15/15, twirls the gun, winks over its shades, and the logos pop back." />
 </a>
 
 <p align="center">
