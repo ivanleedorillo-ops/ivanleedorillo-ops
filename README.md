@@ -62,13 +62,13 @@ As its maintainer, I own the product direction, requirements, workflow design, A
 
 ## Selected projects
 
-| [HorizonBias ↗](https://github.com/ivanleedorillo-ops/HorizonBias) | [HorizonDownload ↗](https://github.com/ivanleedorillo-ops/HorizonDownload) | [ResearchVault ↗](https://github.com/ivanleedorillo-ops/ResearchVault) |
+| [HorizonBias ↗](https://github.com/ivanleedorillo-ops/HorizonBias) | [HorizonDownload ↗](https://github.com/ivanleedorillo-ops/HorizonDownload) | [HypotheStick Studio ↗](https://github.com/ivanleedorillo-ops/YTA-V2) |
 | :---: | :---: | :---: |
-| [![HorizonBias landing page with a sample XAU/USD spot gold summary](./assets/profile/project-horizonbias.webp)](https://github.com/ivanleedorillo-ops/HorizonBias) | [![HorizonDownload link input and media analysis screen](./assets/profile/project-horizondownload.webp)](https://github.com/ivanleedorillo-ops/HorizonDownload) | [![ResearchVault institutional research repository landing page with search](./assets/profile/project-researchvault.webp)](https://github.com/ivanleedorillo-ops/ResearchVault) |
-| **Purpose:** Compare XAU/USD market bias across seven timeframes—no trade signals or execution. | **Purpose:** Prepare authorized public video and audio through a supervised queue. | **Purpose:** Help schools preserve, organize, and share approved student research. |
-| Deterministic technical score across seven timeframes plus separate Gemini and Groq macro context; Laravel, not the models, calculates agreement. Demo uses dated sample prices. | Server-issued format choices, FFmpeg/yt-dlp merging and audio extraction, cancellation, and short-lived download tickets. Static preview; worker runs locally. Authorized public media only. | In development: librarian-managed repository for approved papers and PDFs, metadata and program categories, plus public search and browse without an account. Academic capstone project. |
-| `Laravel` `MySQL` `Alpine.js` `PHPUnit` | `Laravel` `Alpine.js` `FFmpeg` `yt-dlp` `Playwright` | `Laravel` `PHP` `MySQL` `Blade` |
-| [Repository ↗](https://github.com/ivanleedorillo-ops/HorizonBias) | [Repository ↗](https://github.com/ivanleedorillo-ops/HorizonDownload) · [Preview ↗](https://ivanleedorillo-ops.github.io/HorizonDownload/) | [Repository ↗](https://github.com/ivanleedorillo-ops/ResearchVault) |
+| [![HorizonBias landing page with a sample XAU/USD spot gold summary](./assets/profile/project-horizonbias.webp)](https://github.com/ivanleedorillo-ops/HorizonBias) | [![HorizonDownload link input and media analysis screen](./assets/profile/project-horizondownload.webp)](https://github.com/ivanleedorillo-ops/HorizonDownload) | [![HypotheStick Studio promotional preview with four “What If?” video thumbnails: Faster Than Sound, Black Hole, Jump Through the Earth, and Hit the Moon](./assets/profile/project-hypothestick.webp)](https://github.com/ivanleedorillo-ops/YTA-V2) |
+| **Purpose:** Compare XAU/USD market bias across seven timeframes—no trade signals or execution. | **Purpose:** Prepare authorized public video and audio through a supervised queue. | **Purpose:** Produce animated educational and entertainment “What If?” videos in a browser-based studio. |
+| Deterministic technical score across seven timeframes plus separate Gemini and Groq macro context; Laravel, not the models, calculates agreement. Demo uses dated sample prices. | Server-issued format choices, FFmpeg/yt-dlp merging and audio extraction, cancellation, and short-lived download tickets. Static preview; worker runs locally. Authorized public media only. | A browser animation studio for stickman “What If?” videos. Scripts, generated TTS voice-overs with word timings, choreography, Canvas art, and GLSL shaders play live at 60 fps; the studio records canvas and audio to WebM. |
+| `Laravel` `MySQL` `Alpine.js` `PHPUnit` | `Laravel` `Alpine.js` `FFmpeg` `yt-dlp` `Playwright` | `HTML` `CSS` `JavaScript` `Three.js` `Canvas API` `GLSL` `Python` `edge-tts` |
+| [Repository ↗](https://github.com/ivanleedorillo-ops/HorizonBias) | [Repository ↗](https://github.com/ivanleedorillo-ops/HorizonDownload) · [Preview ↗](https://ivanleedorillo-ops.github.io/HorizonDownload/) | [Repository ↗](https://github.com/ivanleedorillo-ops/YTA-V2) · [Channel ↗](https://www.youtube.com/@HYPOTHESTICK-studio) |
 
 ---
 
@@ -76,7 +76,7 @@ As its maintainer, I own the product direction, requirements, workflow design, A
 
 **Personal foundation:** `HTML` · `CSS` · `PHP` · `Laravel` · `MySQL`
 
-**Also present in the project stacks above (not claimed as personal proficiencies):** `React` · `TypeScript` · `Phaser 3` · `MariaDB` · `Blade` · `Alpine.js` · `FFmpeg` · `yt-dlp` · `Playwright` · `PHPUnit` · `Vitest`
+**Also used across my projects (not claimed as personal proficiencies):** `React` · `TypeScript` · `Phaser 3` · `MariaDB` · `Blade` · `Alpine.js` · `JavaScript` · `Three.js` · `Canvas API` · `GLSL` · `Python` · `edge-tts` · `FFmpeg` · `yt-dlp` · `Playwright` · `PHPUnit` · `Vitest`
 
 **Development strengths:** Problem-solving · Workflow design · Requirements analysis · Debugging · Functional testing · Documentation · Software validation · AI-assisted implementation · System integration
 

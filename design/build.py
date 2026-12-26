@@ -17,7 +17,7 @@ The theme-aware graphics are rendered from HTML at 2x so the portfolio fonts
 Sources (copied from the official portfolio; keep them in sync there):
     design/brand/               official brand marks (exact 64x64 SVGs)
     design/fonts/portfolio/     DM Sans + Newsreader woff2 files and OFL texts
-    design/media/portfolio/     authentic portfolio project screenshots
+    design/media/portfolio/     authentic project screenshots and preview art
 """
 
 from __future__ import annotations
@@ -97,10 +97,13 @@ HERO_COPY = {
 }
 
 # Source screenshot -> output name and target width. Aspect ratios stay intact.
+# hypothestick.webp reuses the recovered promotional header from the old profile
+# card (four authentic YTA-V2 video thumbnails), reframed to the same 960x459
+# preview ratio as the other selected projects.
 PROJECT_IMAGES = [
     ("horizon-bias.webp", "project-horizonbias.webp", 960),
     ("horizon-download.webp", "project-horizondownload.webp", 960),
-    ("research-vault.webp", "project-researchvault.webp", 960),
+    ("hypothestick.webp", "project-hypothestick.webp", 960),
 ]
 BIZMIND_IMAGES = [
     ("bizmind-hq-light.webp", "bizmind-hq-light.webp", 1280),
@@ -115,6 +118,7 @@ LEGACY_OUTPUTS = [
     "card-horizondownload.webp",
     "card-hypothestick.webp",
     "card-php-learning-journey.webp",
+    "project-researchvault.webp",
 ]
 
 
