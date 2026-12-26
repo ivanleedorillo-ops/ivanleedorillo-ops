@@ -1,31 +1,110 @@
-<a href="https://ivanleedorillo-ops.github.io/Dorillo-Portfolio/">
-  <img src="./assets/profile/hero.svg" width="100%" alt="Ivan Lee Dorillo. AI-assisted dev. Uses PHP, Laravel, MySQL, JavaScript, HTML5, CSS, Alpine.js, Python, Git, GitHub, VS Code, Vite, Gemini, OpenAI and Claude. Open to internships. A cute black cat in sunglasses types with its tongue out, then flips its laptop away to reveal a camo plate carrier, a combat helmet drops onto its head, it draws a Desert Eagle from its chest holster and shoots every logo in the row, reloading halfway, for a perfect 15/15. It holds the smoking barrel up, holsters, winks over its shades with a little heart, flicks the helmet away and the laptop drops back into place." />
-</a>
-
 <p align="center">
-  <a href="https://ivanleedorillo-ops.github.io/Dorillo-Portfolio/"><kbd>&nbsp;portfolio&nbsp;↗&nbsp;</kbd></a>&nbsp;
-  <a href="https://www.linkedin.com/in/ivan-lee-dorillo-0585aa426/"><kbd>&nbsp;linkedin&nbsp;↗&nbsp;</kbd></a>&nbsp;
-  <a href="mailto:ivanleedorillo@gmail.com"><kbd>&nbsp;email&nbsp;↗&nbsp;</kbd></a>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/hero-dark.webp">
+    <img src="./assets/profile/hero-light.webp" width="100%" alt="Ivan Lee Dorillo — official Creative Spark mark beside his name and the motto Imagine. Plan. Build.">
+  </picture>
 </p>
 
-<br>
+<p align="center">
+  <strong>Digital Developer | AI-Assisted Developer</strong><br>
+  3rd-year BSIT at Baliwag Polytechnic College · Philippines<br>
+  Open to internships &amp; collaborations
+</p>
 
 <p align="center">
-  <a href="https://github.com/ivanleedorillo-ops/HorizonDownload"><img src="./assets/profile/card-horizondownload.webp" width="49%" alt="01 HorizonDownload: a queue-powered Laravel 12 media downloader for public YouTube, TikTok and Facebook links. 222 PHPUnit tests and 90 browser runs." /></a>
-  <a href="https://github.com/ivanleedorillo-ops/HorizonBias"><img src="./assets/profile/card-horizonbias.webp" width="49%" alt="02 HorizonBias: a gold market bias engine. Seven timeframes scored in PHP; AI advises, Laravel decides. No trade signals." /></a>
+  <a href="https://ivanleedorillo-ops.github.io/Dorillo-Portfolio/"><kbd>&nbsp;Portfolio&nbsp;↗&nbsp;</kbd></a>&nbsp;
+  <a href="https://www.linkedin.com/in/ivan-lee-dorillo-0585aa426/"><kbd>&nbsp;LinkedIn&nbsp;↗&nbsp;</kbd></a>&nbsp;
+  <a href="mailto:ivanleedorillo@gmail.com"><kbd>&nbsp;Email&nbsp;↗&nbsp;</kbd></a>&nbsp;
+  <a href="https://github.com/ivanleedorillo-ops?tab=repositories"><kbd>&nbsp;GitHub projects&nbsp;↗&nbsp;</kbd></a>
+</p>
+
+---
+
+## BIZMIND
+
+**AI-Powered Business Intelligence & Strategic Decision Support**<br>**Personal flagship project · independent and open source**
+
+BIZMIND helps individuals, entrepreneurs, and growing businesses turn raw sales CSV exports into verified financial analytics, rolling-origin revenue forecasts, and evidence-linked strategic reports. Deterministic calculations come first; AI agents interpret only verified aggregate evidence. Its interactive pixel-art AI Headquarters makes each workflow stage visible beside the analytics workspace.
+
+As its maintainer, I own the product direction, requirements, workflow design, AI-assisted implementation decisions, testing, and documentation. BIZMIND is my personal flagship project—not a capstone.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/bizmind-hq-dark.webp">
+    <img src="./assets/profile/bizmind-hq-light.webp" width="100%" alt="BIZMIND AI Headquarters screenshot: an isometric pixel-art office with five agent workstations beside the analysis workspace, running on synthetic HarvestMart demo data.">
+  </picture>
+</p>
+<p align="center"><sub>AI Headquarters and Pixel Office · actual BIZMIND screenshot using synthetic demo data</sub></p>
+
+**Workflow**
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/bizmind-workflow-dark.webp">
+    <img src="./assets/profile/bizmind-workflow-light.webp" width="600" alt="BIZMIND workflow: Sales CSV → Data Processing & Validation → Financial Analytics → AI Agent Collaboration → Output Review & Verification → Forecasts, Insights & Strategic Reports.">
+  </picture>
+</p>
+
+**Verified capabilities**
+
+- **Sales CSV ingestion & validation** — column mapping, validation preview, duplicate and conflict checks, confirmed coverage, and immutable dataset revisions.
+- **Deterministic financial analytics** — exact decimal calculations for revenue, discounts, credit notes, COGS, gross and after-shipping profit, multi-year unit costs, product and channel performance, and pseudonymous account trends.
+- **Rolling-origin forecasting** — weekly and monthly statistical forecasts with holdout error reporting, freshness tracking, and uncertainty warnings.
+- **Evidence-constrained AI workflow** — five agents—Mira (Data), Jon (Sales), Lina (Marketing), Amara (Review), and Dev (Strategy)—work from verified aggregate evidence using Mock (default), Gemini, or OpenAI providers.
+- **Review & strategic reports** — 21 automated consistency checks plus Executive Overview, 20-section Comprehensive Report, and Action Plan outputs with A4 print/PDF layouts and JSON/CSV exports.
+- **Interactive AI Headquarters** — a Phaser 3 isometric Pixel Office with 11 rooms, workflow choreography and replay, plus keyboard-accessible HTML panels.
+
+<sub>Mock is the default provider; live Gemini and OpenAI require your own keys and budget caps. External providers receive only minimized aggregate evidence, never raw CSV rows or customer IDs.</sub>
+
+**Stack:** `Laravel` · `PHP` · `React` · `TypeScript` · `Phaser 3` · `MariaDB` · `PHPUnit` · `Vitest`<br>**Links:** [Repository ↗](https://github.com/ivanleedorillo-ops/BIZMIND) · [Official site ↗](https://ivanleedorillo-ops.github.io/BIZMIND/) · [Portfolio case study ↗](https://ivanleedorillo-ops.github.io/Dorillo-Portfolio/bizmind.html)
+
+---
+
+## Selected projects
+
+| [HorizonBias ↗](https://github.com/ivanleedorillo-ops/HorizonBias) | [HorizonDownload ↗](https://github.com/ivanleedorillo-ops/HorizonDownload) | [ResearchVault ↗](https://github.com/ivanleedorillo-ops/ResearchVault) |
+| :---: | :---: | :---: |
+| [![HorizonBias landing page with a sample XAU/USD spot gold summary](./assets/profile/project-horizonbias.webp)](https://github.com/ivanleedorillo-ops/HorizonBias) | [![HorizonDownload link input and media analysis screen](./assets/profile/project-horizondownload.webp)](https://github.com/ivanleedorillo-ops/HorizonDownload) | [![ResearchVault institutional research repository landing page with search](./assets/profile/project-researchvault.webp)](https://github.com/ivanleedorillo-ops/ResearchVault) |
+| **Purpose:** Compare XAU/USD market bias across seven timeframes—no trade signals or execution. | **Purpose:** Prepare authorized public video and audio through a supervised queue. | **Purpose:** Help schools preserve, organize, and share approved student research. |
+| Deterministic technical score across seven timeframes plus separate Gemini and Groq macro context; Laravel, not the models, calculates agreement. Demo uses dated sample prices. | Server-issued format choices, FFmpeg/yt-dlp merging and audio extraction, cancellation, and short-lived download tickets. Static preview; worker runs locally. Authorized public media only. | In development: librarian-managed repository for approved papers and PDFs, metadata and program categories, plus public search and browse without an account. Academic capstone project. |
+| `Laravel` `MySQL` `Alpine.js` `PHPUnit` | `Laravel` `Alpine.js` `FFmpeg` `yt-dlp` `Playwright` | `Laravel` `PHP` `MySQL` `Blade` |
+| [Repository ↗](https://github.com/ivanleedorillo-ops/HorizonBias) | [Repository ↗](https://github.com/ivanleedorillo-ops/HorizonDownload) · [Preview ↗](https://ivanleedorillo-ops.github.io/HorizonDownload/) | [Repository ↗](https://github.com/ivanleedorillo-ops/ResearchVault) |
+
+---
+
+## Foundation & strengths
+
+**Personal foundation:** `HTML` · `CSS` · `PHP` · `Laravel` · `MySQL`
+
+**Also present in the project stacks above (not claimed as personal proficiencies):** `React` · `TypeScript` · `Phaser 3` · `MariaDB` · `Blade` · `Alpine.js` · `FFmpeg` · `yt-dlp` · `Playwright` · `PHPUnit` · `Vitest`
+
+**Development strengths:** Problem-solving · Workflow design · Requirements analysis · Debugging · Functional testing · Documentation · Software validation · AI-assisted implementation · System integration
+
+<sub>Earlier practice archive: <a href="https://github.com/ivanleedorillo-ops/PHP-Learning-Journey">PHP Learning Journey</a>.</sub>
+
+---
+
+## How I build
+
+**Understand → Imagine → Plan → Build → Test → Improve**
+
+I begin by understanding the problem, constraints, and people who will use the result. I imagine a clear direction, plan the workflow and system boundaries, and build with AI as a development partner—not an authority. I review the generated code, test behavior, check outputs against requirements, document decisions, and improve what the evidence shows is weak.
+
+I do not claim to write every line by hand. I do take ownership of what I release: the requirements, trade-offs, verification, and final result.
+
+---
+
+## Contact
+
+Open to internships, collaborations, and practical project work.
+
+[Portfolio ↗](https://ivanleedorillo-ops.github.io/Dorillo-Portfolio/) · [LinkedIn ↗](https://www.linkedin.com/in/ivan-lee-dorillo-0585aa426/) · [ivanleedorillo@gmail.com ↗](mailto:ivanleedorillo@gmail.com) · [GitHub projects ↗](https://github.com/ivanleedorillo-ops?tab=repositories)
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/brand-mark-dark.svg">
+    <img src="./assets/profile/brand-mark.svg" width="32" height="32" alt="Creative Spark mark">
+  </picture>
   <br>
-  <a href="https://github.com/ivanleedorillo-ops/YTA-V2"><img src="./assets/profile/card-hypothestick.webp" width="49%" alt="03 HypotheStick Studio (YTA-V2): a browser animation studio for YouTube where every video is code, played live at 60 fps. 46 Shorts and 4 long videos." /></a>
-  <a href="https://github.com/ivanleedorillo-ops/PHP-Learning-Journey"><img src="./assets/profile/card-php-learning-journey.webp" width="49%" alt="04 PHP Learning Journey: core PHP from the first variable to MySQL, one lesson at a time. Lesson 4 of 27." /></a>
+  <em>Imagine. Plan. Build.</em>
 </p>
-
-<br>
-
-<img src="./assets/profile/loadout.webp" width="100%" alt="Loadout. Role: full-stack web developer, BSIT 3rd year. Backend: PHP 8, Laravel 12, MySQL, queues and schedulers. Frontend: Alpine.js, JavaScript, HTML, CSS, Vite. Quality: PHPUnit, Playwright, CSP, rate limiting. Creative: Canvas 2D, GLSL shaders, Three.js, Python TTS. Workflow: AI writes the first draft, tests decide what ships. Status: open to internships and collaborations." />
-
-<p align="center">
-  <sub>also building&nbsp; <a href="https://github.com/ivanleedorillo-ops/ResearchVault">ResearchVault</a> &nbsp;·&nbsp; <a href="https://github.com/ivanleedorillo-ops/Dorillo-Portfolio">portfolio source</a></sub>
-</p>
-
-<img src="./assets/profile/footer.svg" width="100%" alt="" />
-
-<p align="center"><sub>build · test · learn · improve</sub></p>
