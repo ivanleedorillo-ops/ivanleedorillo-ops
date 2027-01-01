@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="312" height="164" viewBox="0 0 312 164">
+  <title>Languages in public repos</title>
+  <desc>Languages by bytes in original public repositories on 2027-01-01 UTC. JavaScript 53.5%, Python 14.3%, HTML 13.8%, TypeScript 8.9%, Other 9.5%.</desc>
+  <rect x=".5" y=".5" width="311" height="163" rx="10" fill="#14241f" stroke="#3c584c"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#fcf8ed">
+    <text x="16" y="27" font-size="16" font-weight="bold">Languages in public repos</text>
+    <text x="296" y="27" text-anchor="end" font-size="12" fill="#bfd5c6">By bytes</text>
+    <path d="M16 40H296" stroke="#3c584c"/>
+    <text x="16" y="62" font-size="13">JavaScript</text>
+    <rect x="105" y="53" width="135" height="7" rx="2" fill="#32463e"/>
+    <rect x="105" y="53" width="72.21" height="7" rx="2" fill="#86ddb1"/>
+    <text x="296" y="62" text-anchor="end" font-size="13" font-weight="bold">53.5%</text>
+    <text x="16" y="83" font-size="13">Python</text>
+    <rect x="105" y="74" width="135" height="7" rx="2" fill="#32463e"/>
+    <rect x="105" y="74" width="19.29" height="7" rx="2" fill="#8ccbff"/>
+    <text x="296" y="83" text-anchor="end" font-size="13" font-weight="bold">14.3%</text>
+    <text x="16" y="104" font-size="13">HTML</text>
+    <rect x="105" y="95" width="135" height="7" rx="2" fill="#32463e"/>
+    <rect x="105" y="95" width="18.68" height="7" rx="2" fill="#eac27c"/>
+    <text x="296" y="104" text-anchor="end" font-size="13" font-weight="bold">13.8%</text>
+    <text x="16" y="125" font-size="13">TypeScript</text>
+    <rect x="105" y="116" width="135" height="7" rx="2" fill="#32463e"/>
+    <rect x="105" y="116" width="12.02" height="7" rx="2" fill="#e99a7e"/>
+    <text x="296" y="125" text-anchor="end" font-size="13" font-weight="bold">8.9%</text>
+    <text x="16" y="146" font-size="13">Other</text>
+    <rect x="105" y="137" width="135" height="7" rx="2" fill="#32463e"/>
+    <rect x="105" y="137" width="12.80" height="7" rx="2" fill="#acbfb7"/>
+    <text x="296" y="146" text-anchor="end" font-size="13" font-weight="bold">9.5%</text>
+  </g>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="312" height="164" viewBox="0 0 312 164">
+  <title>Public work</title>
+  <desc>Public work on 2027-01-01 UTC. 8 original public repositories, 8 stars received and 6 repositories pushed to in the last 90 days.</desc>
+  <rect x=".5" y=".5" width="311" height="163" rx="10" fill="#14241f" stroke="#3c584c"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#fcf8ed">
+    <text x="16" y="27" font-size="16" font-weight="bold">Public work</text>
+    <text x="296" y="27" text-anchor="end" font-size="12" fill="#bfd5c6">2027-01-01 UTC</text>
+    <path d="M16 40H296" stroke="#3c584c"/>
+    <path transform="translate(17 56)" d="M0 2H6V4H14V14H0Z M2 6V12H12V6Z" fill="#86ddb1" fill-rule="evenodd"/>
+    <text x="42" y="69" font-size="14">Original public repos</text>
+    <text x="296" y="69" text-anchor="end" font-size="20" font-weight="bold" fill="#86ddb1">8</text>
+    <path transform="translate(17 92)" d="M7 0L9 5H15L11 9L12 15L7 12L2 15L3 9L-1 5H5Z" fill="#eac27c" fill-rule="evenodd"/>
+    <text x="42" y="105" font-size="14">Stars received</text>
+    <text x="296" y="105" text-anchor="end" font-size="20" font-weight="bold" fill="#eac27c">8</text>
+    <path transform="translate(17 128)" d="M0 11H2V13H12V11H14V15H0Z M6 11V4L3 7L1 5L7 -1L13 5L11 7L8 4V11Z" fill="#86ddb1" fill-rule="evenodd"/>
+    <text x="42" y="141" font-size="14">Repos pushed to · 90 days</text>
+    <text x="296" y="141" text-anchor="end" font-size="20" font-weight="bold" fill="#86ddb1">6</text>
+  </g>
+</svg>
